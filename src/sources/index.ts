@@ -9,6 +9,7 @@ import { nuviatoon } from "./nuviatoon.ts";
 import { palscans } from "./palscans.ts";
 import { philiascans } from "./philiascans.ts";
 import { rinko } from "./rinko.ts";
+import { rokari } from "./rokari.ts";
 import { thunderscans } from "./thunderscans.ts";
 import { violet } from "./violet.ts";
 import { vortexscans } from "./vortex.ts";
@@ -23,6 +24,7 @@ export const sources = [
   vortexscans,
   thunderscans,
   lagoonscans,
+  rokari,
   philiascans,
   nuviatoon,
   comizy,
