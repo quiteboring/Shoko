@@ -27,7 +27,7 @@ const SHELL = [
   "/images/icons/app-192.png",
   "/images/icons/app-512.png",
   "/images/icons/app-maskable-512.png",
-  "/images/icons/apple-touch-icon.png",
+  "/images/icons/apple-touch-iconv2.png",
   "/images/icons/favicon-32.png",
   "/images/icons/gear.svg",
   "/images/icons/redirect.svg",
