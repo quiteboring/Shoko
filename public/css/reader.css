@@ -65,8 +65,8 @@
   padding: 0;
 }
 
-.icon-button svg { transition: transform .2s ease; }
-.icon-button:hover svg { transform: rotate(45deg); }
+.icon-button .icon { transition: transform .2s ease; }
+.icon-button:hover .icon { transform: rotate(45deg); }
 
 .settings-panel {
   position: absolute;
@@ -172,6 +172,37 @@
   color: var(--muted);
   text-transform: uppercase;
 }
+
+.chapter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 210px;
+  padding: 8px 10px;
+  color: var(--fg);
+  background: #000;
+  border: 1px solid var(--line-strong);
+  font: 10px var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.chapter-button::after {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--muted);
+}
+
+.chapter-button:hover { border-color: var(--fg); }
+.chapter-button:hover::after { border-top-color: var(--fg); }
 
 #reader-sources {
   max-width: 170px;

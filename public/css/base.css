@@ -57,6 +57,19 @@ button { color: inherit; }
   outline-offset: 3px;
 }
 
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-redirect { --icon: url("/images/icons/redirect.svg"); }
+.icon-gear { --icon: url("/images/icons/gear.svg"); width: 13px; height: 13px; }
+
 .sr-only {
   position: absolute;
   width: 1px; height: 1px;
@@ -108,5 +121,23 @@ button { color: inherit; }
   border-color: var(--line);
   cursor: default;
 }
+
+.chapter-filter {
+  width: 100%;
+  max-width: 320px;
+  padding: 9px 12px 9px 30px;
+  color: var(--fg);
+  background-color: transparent;
+  background-image: url("/images/icons/search.svg");
+  background-repeat: no-repeat;
+  background-position: 10px 50%;
+  background-size: 11px 11px;
+  border: 1px solid var(--line-strong);
+  font: 10px var(--mono);
+  letter-spacing: .1em;
+}
+
+.chapter-filter::placeholder { color: var(--dim); letter-spacing: .06em; }
+.chapter-filter:focus { border-color: var(--fg); outline: none; }
 
 

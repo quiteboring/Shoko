@@ -27,8 +27,8 @@
   gap: 5px;
 }
 
-.source-pill svg { flex: none; opacity: .75; }
-.source-pill:hover svg { opacity: 1; }
+.source-pill .icon { opacity: .75; }
+.source-pill:hover .icon { opacity: 1; }
 
 .source-pill {
   padding: 5px 8px;
@@ -53,12 +53,63 @@
   border-color: var(--line-strong);
 }
 
+.dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: 82vh;
+  padding: 0;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, .78);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-head {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-head h2 {
+  margin: 9px 0 0;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
 .dialog-meta {
   margin: 7px 0 0;
   font: 10px var(--mono);
   letter-spacing: .07em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.dialog-tools {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: none;
+}
+
+.dialog .chapter-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 24px 8px;
 }
 
 

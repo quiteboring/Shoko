@@ -1,19 +1,27 @@
+import { filterGroups } from "./group.js";
 import { el, redirectIcon, safeUrl } from "./dom.js";
 
-export function createChapterList({ list, onPick, sourceOf }) {
+export function createChapterList({ list, filter, onPick, sourceOf }) {
   let groups = [];
   let failures = [];
+  let query = "";
 
   function draw() {
     list.replaceChildren();
     for (const failure of failures) list.append(el("p", "notice error", failure));
 
-    if (!groups.length) {
-      list.append(el("p", "notice", "No chapters found"));
+    const shown = filterGroups(groups, query);
+    if (!shown.length) {
+      list.append(el("p", "notice", query ? "No chapters match" : "No chapters found"));
       return;
     }
-    for (const group of groups) list.append(row(group, onPick, sourceOf?.() ?? null));
+    for (const group of shown) list.append(row(group, onPick, sourceOf?.() ?? null));
   }
+
+  filter?.addEventListener("input", () => {
+    query = filter.value.trim();
+    draw();
+  });
 
   return {
     reset(nextGroups, nextFailures = []) {
@@ -24,6 +32,10 @@ export function createChapterList({ list, onPick, sourceOf }) {
         return;
       }
       draw();
+    },
+    clearFilter() {
+      query = "";
+      if (filter) filter.value = "";
     },
   };
 }

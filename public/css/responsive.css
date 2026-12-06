@@ -26,6 +26,10 @@
   main { padding: 0 18px 48px; }
   .hero h1 { font-size: clamp(40px, 13vw, 64px); }
   .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 22px 14px; }
+  .dialog-head { flex-direction: column; gap: 18px; padding: 20px; }
+  .dialog-tools { width: 100%; flex-wrap: wrap; justify-content: space-between; }
+  .chapter-filter { width: 100%; max-width: none; order: 3; }
+  .dialog .chapter-list { padding: 0 20px 8px; }
   .chapter-group { flex-direction: column; align-items: flex-start; gap: 8px; }
   .chapter-sources { justify-content: flex-start; }
   .series-head { flex-direction: column; gap: 20px; }
@@ -37,6 +41,7 @@
     padding: 13px 18px;
   }
   .reader-tools { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  .chapter-button { flex: 1 1 auto; max-width: none; justify-content: center; }
   .reader-heading { min-width: 0; }
   .reader-series { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .reader-group { flex-wrap: wrap; justify-content: flex-end; }

@@ -62,8 +62,8 @@
   white-space: nowrap;
 }
 
-.site-link svg { flex: none; opacity: .75; }
-.site-link:hover svg { opacity: 1; }
+.site-link .icon { opacity: .75; }
+.site-link:hover .icon { opacity: 1; }
 
 .site-link:hover { color: #000; background: var(--fg); border-color: var(--fg); }
 

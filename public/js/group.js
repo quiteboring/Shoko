@@ -59,6 +59,12 @@ export function chapterNumber(title) {
   return match ? match[1] : null;
 }
 
+export function filterGroups(groups, query) {
+  const text = query.trim().toLowerCase();
+  if (!text) return groups;
+  return groups.filter((group) => group.label.toLowerCase().includes(text));
+}
+
 export function chapterGroups(chapters) {
   const groups = new Map();
   for (const chapter of chapters) {

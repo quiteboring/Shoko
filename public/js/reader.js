@@ -2,15 +2,16 @@ import { byId, el, redirectIcon, safeUrl } from "./dom.js";
 import { loadPages } from "./api.js";
 import { handleRoute, leave, replace } from "./router.js";
 import { state } from "./state.js";
-import { readSeries } from "./series-cache.js";
+import { createChapterList } from "./chapter-list.js";
 import { mediaUrl } from "./media.js";
 
 const reader = byId("reader");
 const readerSeries = byId("reader-series");
 const readerTitle = byId("reader-title");
 const readerCount = byId("reader-count");
-const readerSource = byId("reader-source");
+const readerTitleLink = byId("reader-title-link");
 const readerPages = byId("reader-pages");
+const readerSelect = byId("reader-chapters");
 const readerSources = byId("reader-sources");
 const readerPrev = byId("reader-prev");
 const readerNext = byId("reader-next");
@@ -19,6 +20,8 @@ const readerProgressBar = byId("reader-progress-bar");
 const readerFoot = byId("reader-foot");
 const readerFootPrev = byId("reader-foot-prev");
 const readerFootNext = byId("reader-foot-next");
+const picker = byId("chapter-picker");
+const pickerTitle = byId("picker-title");
 
 const PREFS_KEY = "shoko:reader-prefs";
 const LEGACY_MODE_KEY = "shoko:reader-mode";
@@ -35,8 +38,28 @@ let pageIndex = 0;
 let progressFrame = 0;
 let wheelTurn = 0;
 
+const pickerList = createChapterList({
+  list: byId("picker-list"),
+  filter: byId("picker-filter"),
+  onPick: (chapter) => {
+    picker.close();
+    openReader(chapter);
+  },
+  sourceOf: () => state.reading?.site ?? null,
+});
+
 export function initReader() {
   byId("reader-close").addEventListener("click", () => closeReader());
+  byId("picker-close").addEventListener("click", () => picker.close());
+  readerSelect.addEventListener("click", openPicker);
+  readerTitleLink.addEventListener("click", (event) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    closeReader();
+  });
+  picker.addEventListener("click", (event) => {
+    if (event.target === picker) picker.close();
+  });
   readerPrev.addEventListener("click", () => goSibling(1));
   readerNext.addEventListener("click", () => goSibling(-1));
   readerFootPrev.addEventListener("click", () => goSibling(1));
@@ -82,7 +105,7 @@ export function initReader() {
 }
 
 function onKeydown(event) {
-  if (reader.hidden) return;
+  if (reader.hidden || picker.open) return;
   if (event.target instanceof HTMLElement && event.target.closest("input, select, textarea")) return;
   if (event.key === "Escape") {
     if (!settingsPanel.hidden) return closeSettings();
@@ -107,6 +130,15 @@ function onKeydown(event) {
     event.preventDefault();
     reader.scrollBy({ top: window.innerHeight * 0.9, behavior: smoothScroll() });
   }
+}
+
+function openPicker() {
+  if (!state.reading) return;
+  pickerTitle.textContent = state.seriesTitle || "Chapters";
+  pickerList.clearFilter();
+  pickerList.reset(state.readingGroups, state.chapterFailures);
+  picker.showModal();
+  byId("picker-filter").focus();
 }
 
 export function openReaderFromParams(params) {
@@ -137,11 +169,12 @@ export async function openReader(chapter, push = true) {
   pageNodes = [];
   pageCount = 0;
   pageIndex = 0;
+  if (picker.open) picker.close();
   closeSettings();
   document.title = `${chapter.title} — Shoko`;
   readerSeries.textContent = chapter.title;
   readerTitle.textContent = state.seriesTitle || chapter.title;
-  readerSource.href = safeUrl(seriesUrl(chapter));
+  readerTitleLink.href = titleUrl() ?? "/";
   readerProgressBar.style.transform = "scaleX(0)";
   readerPages.replaceChildren(el("p", "reader-note", "Loading pages"));
   reader.hidden = false;
@@ -233,13 +266,6 @@ export function closeReader(navigate = true) {
   handleRoute();
 }
 
-function seriesUrl(chapter) {
-  const known =
-    state.series?.find((entry) => entry.site === chapter.site) ??
-    readSeries(state.seriesTitle).find((entry) => entry.site === chapter.site);
-  return known?.url ?? chapter.url;
-}
-
 function titleUrl() {
   if (!state.seriesTitle) return null;
   const params = new URLSearchParams({ title: state.seriesTitle });
@@ -298,6 +324,10 @@ function updateReaderNav() {
   readerFootPrev.disabled = !previous;
   readerFootNext.disabled = !next;
 
+  readerSelect.hidden = !hasContext || !state.readingGroups.length;
+  readerSelect.textContent = hasContext
+    ? (state.readingGroups[state.reading.index]?.label ?? "Chapters")
+    : "Chapters";
   renderSourcePicker();
 }
 
@@ -319,7 +349,7 @@ function renderSourcePicker() {
 }
 
 function isVerticalFormat() {
-  return state.type === "manhwa" || state.type === "manhua";
+  return state.type.includes("manhwa") || state.type.includes("manhua");
 }
 
 function applyMode() {
@@ -480,6 +510,7 @@ function savePrefs() {
 }
 
 function setPref(key, value) {
+  if (key === "mode" && value === "page" && isVerticalFormat()) return;
   prefs = { ...prefs, [key]: value };
   if (key === "mode") readingMode = value === "page" ? "page" : "scroll";
   savePrefs();
@@ -495,7 +526,8 @@ function applyPrefs() {
 function syncSettings() {
   const vertical = isVerticalFormat();
   for (const button of settingsPanel.querySelectorAll("[data-pref]")) {
-    const active = prefs[button.dataset.pref] === button.dataset.value;
+    const pref = button.dataset.pref;
+    const active = vertical && pref === "mode" ? readingMode === button.dataset.value : prefs[pref] === button.dataset.value;
     button.setAttribute("aria-pressed", String(active));
     button.disabled = vertical && button.dataset.pref === "mode" && button.dataset.value === "page";
   }
