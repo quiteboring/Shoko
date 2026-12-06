@@ -1,0 +1,82 @@
+export function titleKey(title) {
+  const key = String(title)
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/^(the|a|an)\s+/i, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+  return key || String(title).trim().toLowerCase();
+}
+
+export function seriesKeys(series) {
+  return [...(series.altTitles ?? []), series.title].map(titleKey);
+}
+
+export function hasTitleKey(series, key) {
+  return seriesKeys(series).includes(key);
+}
+
+export function normalizeType(type) {
+  return String(type ?? "").trim().toLowerCase();
+}
+
+export function mergeGroups(groups) {
+  const buckets = [];
+  for (const group of groups) {
+    for (const series of group.results ?? []) {
+      const keys = seriesKeys(series);
+      const type = normalizeType(series.type);
+
+      let bucket = buckets.find((entry) => {
+        const sameType = !type || !entry.type || entry.type === type;
+        return sameType && keys.some((key) => entry.keys.has(key));
+      });
+      if (!bucket) {
+        bucket = {
+          keys: new Set(),
+          title: series.title,
+          type: type || undefined,
+          cover: undefined,
+          latest: undefined,
+          series: [],
+          sites: [],
+        };
+        buckets.push(bucket);
+      }
+      keys.forEach((key) => bucket.keys.add(key));
+      if (!bucket.type && type) bucket.type = type;
+
+      bucket.series.push(series);
+      if (!bucket.sites.includes(series.siteName)) bucket.sites.push(series.siteName);
+      bucket.cover ??= series.cover;
+      bucket.latest ??= series.latest;
+    }
+  }
+  return buckets;
+}
+
+export function chapterNumber(title) {
+  const match = String(title).match(/(\d+(?:\.\d+)?)/);
+  return match ? match[1] : null;
+}
+
+export function chapterGroups(chapters) {
+  const groups = new Map();
+  for (const chapter of chapters) {
+    const number = chapterNumber(chapter.title);
+    const key = number ?? chapter.title;
+    let group = groups.get(key);
+    if (!group) {
+      group = {
+        label: number ? `Chapter ${number}` : chapter.title,
+        value: number ? Number(number) : Number.NEGATIVE_INFINITY,
+        sources: [],
+      };
+      groups.set(key, group);
+    }
+    if (!group.sources.some((entry) => entry.site === chapter.site)) group.sources.push(chapter);
+  }
+  return [...groups.values()].sort((a, b) => {
+    if (a.value === b.value) return a.label.localeCompare(b.label);
+    return b.value - a.value;
+  });
+}
