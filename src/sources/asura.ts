@@ -22,7 +22,8 @@ export function parseAsuraSearch(html: string): Series[] {
   $(".series-card").each((_, card) => {
     const anchor = $(card).find('a[href*="/comics/"]').first();
     const href = anchor.attr("href") ?? "";
-    const title = clean($(card).find("h3").first().text()) || clean($(card).find("img").attr("alt") ?? "");
+    const title =
+      clean($(card).find("h3").first().text()) || clean($(card).find("img").attr("alt") ?? "");
     if (!href || !title) return;
     const cover = $(card).find("img").attr("src");
     items.push({
@@ -59,9 +60,11 @@ export function parseAsuraPages(html: string): string[] {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, "&");
-  const urls = [...text.matchAll(/https:\/\/cdn\.asurascans\.com\/asura-images\/chapters\/[^"\s]+?\.(?:webp|jpg|jpeg|png)(?:\?[^"\s]*)?/g)].map(
-    (match) => match[0],
-  );
+  const urls = [
+    ...text.matchAll(
+      /https:\/\/cdn\.asurascans\.com\/asura-images\/chapters\/[^"\s]+?\.(?:webp|jpg|jpeg|png)(?:\?[^"\s]*)?/g,
+    ),
+  ].map((match) => match[0]);
   return unique(urls);
 }
 
@@ -69,8 +72,15 @@ export const asura: Source = {
   id: "asura",
   name: "Asura Scans",
   async search(query) {
-    const html = await getHtmlRaw(`${BASE}/browse?search=${encodeURIComponent(query)}`, NAV_HEADERS);
-    return parseAsuraSearch(html).map((item) => ({ ...item, site: "asura", siteName: "Asura Scans" }));
+    const html = await getHtmlRaw(
+      `${BASE}/browse?search=${encodeURIComponent(query)}`,
+      NAV_HEADERS,
+    );
+    return parseAsuraSearch(html).map((item) => ({
+      ...item,
+      site: "asura",
+      siteName: "Asura Scans",
+    }));
   },
   async chapters(ref) {
     const html = await getHtmlRaw(ref, NAV_HEADERS);

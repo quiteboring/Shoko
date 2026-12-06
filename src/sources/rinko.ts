@@ -39,7 +39,7 @@ export function parseRinkoChapters(html: string): Chapter[] {
     const link = $(anchor);
     const locked = link.hasClass("is-locked") || link.attr("data-price") != null;
     const href = link.attr("href") ?? "";
-    const url = href && href !== "#" ? href : link.attr("data-permalink") ?? "";
+    const url = href && href !== "#" ? href : (link.attr("data-permalink") ?? "");
     if (!/\/chapter\//.test(url)) return;
     const text = clean(link.text()) || clean(link.attr("data-title") ?? "");
     const title = text.match(/Chapter\s+[\d.]+/i)?.[0];
@@ -47,7 +47,10 @@ export function parseRinkoChapters(html: string): Chapter[] {
     const price = link.attr("data-price");
     const meta = locked
       ? `Locked${price ? ` · ${price} coins` : ""}`
-      : text.slice(text.indexOf(title) + title.length).replace(/^[·\s]+/, "").trim() || undefined;
+      : text
+          .slice(text.indexOf(title) + title.length)
+          .replace(/^[·\s]+/, "")
+          .trim() || undefined;
     items.push({ site: "rinko", title, url, meta, locked: locked || undefined });
   });
   return dedupe(items);

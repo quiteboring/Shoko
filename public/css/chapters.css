@@ -7,7 +7,9 @@
   border-bottom: 1px solid var(--line);
 }
 
-.chapter-group:last-child { border-bottom: 0; }
+.chapter-group:last-child {
+  border-bottom: 0;
+}
 
 .chapter-number {
   font-size: 13px;
@@ -27,8 +29,12 @@
   gap: 5px;
 }
 
-.source-pill .icon { opacity: .75; }
-.source-pill:hover .icon { opacity: 1; }
+.source-pill .icon {
+  opacity: 0.75;
+}
+.source-pill:hover .icon {
+  opacity: 1;
+}
 
 .source-pill {
   padding: 5px 8px;
@@ -36,16 +42,23 @@
   background: transparent;
   border: 1px solid var(--line-strong);
   font: 9px/1 var(--mono);
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.source-pill:hover { color: #000; background: var(--fg); border-color: var(--fg); }
+.source-pill:hover {
+  color: #000;
+  background: var(--fg);
+  border-color: var(--fg);
+}
 
-.source-pill.is-locked { color: var(--dim); border-style: dashed; }
+.source-pill.is-locked {
+  color: var(--dim);
+  border-style: dashed;
+}
 
 .source-pill.is-locked:hover {
   color: var(--dim);
@@ -69,7 +82,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(0, 0, 0, .78);
+  background: rgba(0, 0, 0, 0.78);
   backdrop-filter: blur(4px);
 }
 
@@ -87,13 +100,13 @@
   font-size: 20px;
   font-weight: 650;
   line-height: 1.2;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 
 .dialog-meta {
   margin: 7px 0 0;
   font: 10px var(--mono);
-  letter-spacing: .07em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -111,5 +124,3 @@
   overflow-y: auto;
   padding: 0 24px 8px;
 }
-
-

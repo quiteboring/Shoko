@@ -1,141 +1,230 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shoko — Manga Index</title>
-  <meta name="description" content="Search manga, manhwa and manhua chapters across multiple sources.">
-  <link rel="icon" type="image/png" href="/images/logo.png">
-  <link rel="apple-touch-icon" href="/images/logo.png">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/series.css">
-  <link rel="stylesheet" href="/css/chapters.css">
-  <link rel="stylesheet" href="/css/reader.css">
-  <link rel="stylesheet" href="/css/responsive.css">
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="/" aria-label="Shoko manga index">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">SHOKO</span>
-      <span class="brand-sub">Manga Index</span>
-    </a>
-    <form id="search-form" class="search" role="search">
-      <span class="search-prefix" aria-hidden="true">/</span>
-      <label class="sr-only" for="q">Search titles</label>
-      <input id="q" type="search" name="q" placeholder="Search titles" autocomplete="off" minlength="2" required>
-      <button type="submit">Search</button>
-    </form>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shoko — Manga Index</title>
+    <meta
+      name="description"
+      content="Search manga, manhwa and manhua chapters across multiple sources."
+    />
+    <meta name="theme-color" content="#050505" />
+    <meta name="application-name" content="Shoko" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Shoko" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/series.css" />
+    <link rel="stylesheet" href="/css/chapters.css" />
+    <link rel="stylesheet" href="/css/reader.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Shoko manga index">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">SHOKO</span>
+        <span class="brand-sub">Manga Index</span>
+      </a>
+      <form id="search-form" class="search" role="search">
+        <span class="search-prefix" aria-hidden="true">/</span>
+        <label class="sr-only" for="q">Search titles</label>
+        <input
+          id="q"
+          type="search"
+          name="q"
+          placeholder="Search titles"
+          autocomplete="off"
+          minlength="2"
+          required
+        />
+        <button
+          id="source-button"
+          class="source-button"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="source-dialog"
+        >
+          <span>Sources</span>
+          <span id="source-count" class="source-count">1</span>
+        </button>
+        <button type="submit">Search</button>
+      </form>
+    </header>
 
-  <main>
-    <section id="hero" class="hero">
-      <p class="eyebrow">Cross-source catalog</p>
-      <h1>Every chapter.<br>One index.</h1>
-      <p class="hero-copy">Pick a title, open its page, read here.</p>
-      <p class="hero-meta">manga / manhwa / manhua</p>
+    <main>
+      <section id="hero" class="hero">
+        <p class="eyebrow">Cross-source catalog</p>
+        <h1>Every chapter.<br />One index.</h1>
+        <p class="hero-copy">Pick a title, open its page, read here.</p>
+        <p class="hero-meta">manga / manhwa / manhua</p>
+      </section>
+
+      <div class="statusbar">
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <section id="results" aria-label="Search results"></section>
+
+      <section id="series" class="series" hidden aria-label="Title page">
+        <a id="series-back" class="text-link back-link" href="/">← Back</a>
+        <div class="series-head">
+          <div id="series-cover" class="series-cover" aria-hidden="true"></div>
+          <div class="series-info">
+            <h1 id="series-title"></h1>
+            <p id="series-meta" class="dialog-meta"></p>
+            <div id="series-sites" class="series-sites"></div>
+          </div>
+        </div>
+        <div id="chapter-list" class="chapter-list"></div>
+      </section>
+
+      <footer>
+        <span>Shoko — local chapter index</span>
+        <span>Chapters belong to their sources</span>
+      </footer>
+    </main>
+
+    <section id="reader" class="reader" hidden aria-label="Chapter reader">
+      <header class="reader-bar">
+        <div class="reader-heading">
+          <p id="reader-series" class="eyebrow">Reader</p>
+          <a id="reader-title-link" class="title-link" href="/" title="Open the title page">
+            <h2 id="reader-title"></h2>
+          </a>
+        </div>
+        <div class="reader-tools">
+          <div class="reader-group">
+            <button
+              id="reader-chapters"
+              class="chapter-button"
+              type="button"
+              aria-haspopup="dialog"
+              title="Open the chapter list"
+            >
+              Chapters
+            </button>
+            <button
+              id="reader-prev"
+              class="ghost-button"
+              type="button"
+              title="Previous chapter (←)"
+            >
+              ← Prev
+            </button>
+            <label class="sr-only" for="reader-sources">Read from</label>
+            <select id="reader-sources" hidden></select>
+            <button id="reader-next" class="ghost-button" type="button" title="Next chapter (→)">
+              Next →
+            </button>
+          </div>
+          <div class="reader-group">
+            <span id="reader-count" class="reader-count"></span>
+            <button
+              id="reader-settings"
+              class="ghost-button icon-button"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              title="Reading settings"
+              aria-label="Reading settings"
+            >
+              <span class="icon icon-gear" aria-hidden="true"></span>
+            </button>
+            <button
+              id="reader-fullscreen"
+              class="ghost-button"
+              type="button"
+              title="Fullscreen (F)"
+              aria-label="Toggle fullscreen"
+            >
+              ⤢
+            </button>
+            <button id="reader-close" class="ghost-button" type="button" title="Close (Esc)">
+              Close
+            </button>
+          </div>
+        </div>
+        <div id="reader-settings-panel" class="settings-panel" hidden>
+          <p class="settings-title">Reading settings</p>
+          <div class="settings-row">
+            <span>Reading</span>
+            <div class="segmented">
+              <button type="button" data-pref="mode" data-value="scroll">Scroll</button>
+              <button type="button" data-pref="mode" data-value="page">Page</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span>Width</span>
+            <div class="segmented">
+              <button type="button" data-pref="width" data-value="narrow">Narrow</button>
+              <button type="button" data-pref="width" data-value="normal">Normal</button>
+              <button type="button" data-pref="width" data-value="wide">Wide</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span>Spacing</span>
+            <div class="segmented">
+              <button type="button" data-pref="gap" data-value="on">Gaps</button>
+              <button type="button" data-pref="gap" data-value="off">Gapless</button>
+            </div>
+          </div>
+        </div>
+        <div class="reader-progress" aria-hidden="true"><span id="reader-progress-bar"></span></div>
+      </header>
+      <div id="reader-pages" class="reader-pages"></div>
+      <footer id="reader-foot" class="reader-foot" hidden>
+        <button id="reader-foot-prev" class="ghost-button" type="button">← Previous chapter</button>
+        <button id="reader-foot-next" class="ghost-button" type="button">Next chapter →</button>
+      </footer>
     </section>
 
-    <div class="statusbar">
-      <span id="status" role="status" aria-live="polite"></span>
-    </div>
-
-    <section id="results" aria-label="Search results"></section>
-
-    <section id="series" class="series" hidden aria-label="Title page">
-      <a id="series-back" class="text-link back-link" href="/">← Back</a>
-      <div class="series-head">
-        <div id="series-cover" class="series-cover" aria-hidden="true"></div>
-        <div class="series-info">
-          <h1 id="series-title"></h1>
-          <p id="series-meta" class="dialog-meta"></p>
-          <div id="series-sites" class="series-sites"></div>
+    <dialog id="chapter-picker" class="dialog">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Chapters</p>
+          <h2 id="picker-title"></h2>
         </div>
-      </div>
-      <div id="chapter-list" class="chapter-list"></div>
-    </section>
+        <div class="dialog-tools">
+          <label class="sr-only" for="picker-filter">Filter chapters</label>
+          <input
+            id="picker-filter"
+            class="chapter-filter"
+            type="search"
+            placeholder="Filter chapters"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="picker-close" class="ghost-button" type="button">Close</button>
+        </div>
+      </header>
+      <div id="picker-list" class="chapter-list"></div>
+    </dialog>
 
-    <footer>
-      <span>Shoko — local chapter index</span>
-      <span>Chapters belong to their sources</span>
-    </footer>
-  </main>
+    <dialog id="source-dialog" class="dialog source-dialog" aria-labelledby="source-title">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Search</p>
+          <h2 id="source-title">Sources</h2>
+          <p class="dialog-meta">Choose which translations to search</p>
+        </div>
+        <div class="dialog-tools">
+          <button id="source-close" class="ghost-button" type="button">Done</button>
+        </div>
+      </header>
+      <div class="source-actions">
+        <button id="source-all" class="ghost-button" type="button">All</button>
+        <button id="source-none" class="ghost-button" type="button">None</button>
+        <span id="source-selected" class="dialog-meta"></span>
+      </div>
+      <div id="source-list" class="source-list"></div>
+    </dialog>
 
-  <section id="reader" class="reader" hidden aria-label="Chapter reader">
-    <header class="reader-bar">
-      <div class="reader-heading">
-        <p id="reader-series" class="eyebrow">Reader</p>
-        <a id="reader-title-link" class="title-link" href="/" title="Open the title page">
-          <h2 id="reader-title"></h2>
-        </a>
-      </div>
-      <div class="reader-tools">
-        <div class="reader-group">
-          <button id="reader-chapters" class="chapter-button" type="button" aria-haspopup="dialog" title="Open the chapter list">Chapters</button>
-          <button id="reader-prev" class="ghost-button" type="button" title="Previous chapter (←)">← Prev</button>
-          <label class="sr-only" for="reader-sources">Read from</label>
-          <select id="reader-sources" hidden></select>
-          <button id="reader-next" class="ghost-button" type="button" title="Next chapter (→)">Next →</button>
-        </div>
-        <div class="reader-group">
-          <span id="reader-count" class="reader-count"></span>
-          <button id="reader-settings" class="ghost-button icon-button" type="button" aria-haspopup="true" aria-expanded="false" title="Reading settings" aria-label="Reading settings">
-            <span class="icon icon-gear" aria-hidden="true"></span>
-          </button>
-          <button id="reader-fullscreen" class="ghost-button" type="button" title="Fullscreen (F)" aria-label="Toggle fullscreen">⤢</button>
-          <button id="reader-close" class="ghost-button" type="button" title="Close (Esc)">Close</button>
-        </div>
-      </div>
-      <div id="reader-settings-panel" class="settings-panel" hidden>
-        <p class="settings-title">Reading settings</p>
-        <div class="settings-row">
-          <span>Reading</span>
-          <div class="segmented">
-            <button type="button" data-pref="mode" data-value="scroll">Scroll</button>
-            <button type="button" data-pref="mode" data-value="page">Page</button>
-          </div>
-        </div>
-        <div class="settings-row">
-          <span>Width</span>
-          <div class="segmented">
-            <button type="button" data-pref="width" data-value="narrow">Narrow</button>
-            <button type="button" data-pref="width" data-value="normal">Normal</button>
-            <button type="button" data-pref="width" data-value="wide">Wide</button>
-          </div>
-        </div>
-        <div class="settings-row">
-          <span>Spacing</span>
-          <div class="segmented">
-            <button type="button" data-pref="gap" data-value="on">Gaps</button>
-            <button type="button" data-pref="gap" data-value="off">Gapless</button>
-          </div>
-        </div>
-      </div>
-      <div class="reader-progress" aria-hidden="true"><span id="reader-progress-bar"></span></div>
-    </header>
-    <div id="reader-pages" class="reader-pages"></div>
-    <footer id="reader-foot" class="reader-foot" hidden>
-      <button id="reader-foot-prev" class="ghost-button" type="button">← Previous chapter</button>
-      <button id="reader-foot-next" class="ghost-button" type="button">Next chapter →</button>
-    </footer>
-  </section>
-
-  <dialog id="chapter-picker" class="dialog">
-    <header class="dialog-head">
-      <div>
-        <p class="eyebrow">Chapters</p>
-        <h2 id="picker-title"></h2>
-      </div>
-      <div class="dialog-tools">
-        <label class="sr-only" for="picker-filter">Filter chapters</label>
-        <input id="picker-filter" class="chapter-filter" type="search" placeholder="Filter chapters" autocomplete="off" spellcheck="false">
-        <button id="picker-close" class="ghost-button" type="button">Close</button>
-      </div>
-    </header>
-    <div id="picker-list" class="chapter-list"></div>
-  </dialog>
-
-  <script type="module" src="/js/app.js"></script>
-</body>
+    <script type="module" src="/js/app.js"></script>
+  </body>
 </html>

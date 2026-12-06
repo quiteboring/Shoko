@@ -22,11 +22,20 @@ type MangadexManga = {
     altTitles?: MangadexTitle[] | null;
     status?: string | null;
     originalLanguage?: string | null;
+    description?: MangadexTitle | null;
   } | null;
-  relationships?: { type?: string | null; attributes?: { fileName?: string | null } | null }[] | null;
+  relationships?:
+    | {
+        type?: string | null;
+        attributes?: { fileName?: string | null; name?: string | null } | null;
+      }[]
+    | null;
 };
 
-function pickTitle(candidates: MangadexTitle[] | null | undefined, fallback?: MangadexTitle | null): string | undefined {
+function pickTitle(
+  candidates: MangadexTitle[] | null | undefined,
+  fallback?: MangadexTitle | null,
+): string | undefined {
   const values = [...(fallback ? [fallback] : []), ...(candidates ?? [])];
   for (const entry of values) {
     if (entry?.en) return entry.en;
@@ -44,20 +53,42 @@ export function parseMangadexSearch(manga: MangadexManga[] = []): Series[] {
       const attrs = entry?.attributes;
       const title = pickTitle(attrs?.altTitles, attrs?.title);
       if (!entry?.id || !title) return [];
-      const coverFile = entry.relationships?.find((rel) => rel?.type === "cover_art")?.attributes?.fileName;
+      const coverFile = entry.relationships?.find((rel) => rel?.type === "cover_art")?.attributes
+        ?.fileName;
       const alts = (attrs?.altTitles ?? [])
         .flatMap((alt) => Object.values(alt ?? {}))
         .filter((alt): alt is string => !!alt && alt !== title);
+      const authors = [
+        ...new Set(
+          (entry.relationships ?? [])
+            .filter((rel) => rel?.type === "author" || rel?.type === "artist")
+            .map((rel) => rel.attributes?.name)
+            .filter((name): name is string => !!name),
+        ),
+      ];
+      const description = attrs?.description?.en ?? Object.values(attrs?.description ?? {})[0];
+      const type =
+        attrs?.originalLanguage === "ja"
+          ? "manga"
+          : attrs?.originalLanguage === "ko"
+            ? "manhwa"
+            : attrs?.originalLanguage === "zh"
+              ? "manhua"
+              : undefined;
       return [
         {
           site: "mangadex",
           siteName: "MangaDex",
           title,
           url: `${BASE}/title/${entry.id}`,
-          cover: coverFile ? `https://uploads.mangadex.org/covers/${entry.id}/${coverFile}` : undefined,
+          cover: coverFile
+            ? `https://uploads.mangadex.org/covers/${entry.id}/${coverFile}`
+            : undefined,
           meta: attrs?.status ? attrs.status.replace(/-/g, " ") : undefined,
-          type: attrs?.originalLanguage === "ja" ? "manga" : undefined,
+          type,
           altTitles: alts.length ? alts.slice(0, 12) : undefined,
+          authors: authors.length ? authors : undefined,
+          description: description || undefined,
         },
       ];
     }),
@@ -113,6 +144,8 @@ export const mangadex: Source = {
       limit: "16",
     });
     params.append("includes[]", "cover_art");
+    params.append("includes[]", "author");
+    params.append("includes[]", "artist");
     params.append("contentRating[]", "safe");
     params.append("contentRating[]", "suggestive");
     const data = await apiGet(`${API}/manga?${params}`);

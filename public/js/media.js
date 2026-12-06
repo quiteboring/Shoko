@@ -8,7 +8,6 @@ export function mediaUrl(url) {
   try {
     const parsed = new URL(url, location.href);
     if (isProxied(parsed.hostname)) return `/img?url=${encodeURIComponent(parsed.href)}`;
-  } catch {
-  }
+  } catch {}
   return url;
 }

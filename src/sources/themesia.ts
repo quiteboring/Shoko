@@ -49,8 +49,13 @@ export function parseThemesiaChapters(html: string): Chapter[] {
       link.hasClass("is-locked") ||
       link.attr("data-bs-target") === "#lockedChapterModal";
     const href = link.attr("href") ?? "";
-    const url = href || link.attr("data-permalink") || `locked:${clean(link.attr("data-title") ?? link.text())}`;
-    const text = clean(link.attr("data-title") ?? link.text()).match(/^(Chapter\s+[\d.]+)\s*(.*)$/i);
+    const url =
+      href ||
+      link.attr("data-permalink") ||
+      `locked:${clean(link.attr("data-title") ?? link.text())}`;
+    const text = clean(link.attr("data-title") ?? link.text()).match(
+      /^(Chapter\s+[\d.]+)\s*(.*)$/i,
+    );
     if (!text) return;
     items.push({
       site: "",
@@ -82,8 +87,7 @@ export function parseThemesiaPages(html: string): string[] {
       const data = JSON.parse(text.slice(start + marker.length, end));
       const images = data?.sources?.[0]?.images;
       if (Array.isArray(images)) urls.push(...images.filter(isHttp));
-    } catch {
-    }
+    } catch {}
   });
 
   return unique(urls);
@@ -96,7 +100,11 @@ export function createThemesiaSource(options: ThemesiaOptions): Source {
     name,
     async search(query) {
       const html = await getHtml(`${base}/?s=${encodeURIComponent(query)}`);
-      return parseThemesiaSearch(html, seriesPath).map((item) => ({ ...item, site: id, siteName: name }));
+      return parseThemesiaSearch(html, seriesPath).map((item) => ({
+        ...item,
+        site: id,
+        siteName: name,
+      }));
     },
     async chapters(ref) {
       return parseThemesiaChapters(await getHtml(ref)).map((item) => ({ ...item, site: id }));

@@ -44,7 +44,9 @@ function shownSources(group, preferred) {
   if (!preferred) return group.sources;
   const own = group.sources.filter((chapter) => chapter.site === preferred);
   if (own.length) return own;
-  return [group.sources.find((chapter) => !chapter.locked && !chapter.external) ?? group.sources[0]];
+  return [
+    group.sources.find((chapter) => !chapter.locked && !chapter.external) ?? group.sources[0],
+  ];
 }
 
 function row(group, onPick, preferred) {
@@ -54,7 +56,8 @@ function row(group, onPick, preferred) {
   const sources = el("div", "chapter-sources");
   for (const chapter of shownSources(group, preferred)) {
     const linkable = /^https?:/i.test(chapter.url);
-    const tag = chapter.locked && !linkable ? "span" : chapter.external || chapter.locked ? "a" : "button";
+    const tag =
+      chapter.locked && !linkable ? "span" : chapter.external || chapter.locked ? "a" : "button";
     const pill = el(tag, "source-pill");
     pill.textContent = chapter.locked ? `${chapter.siteName} · Locked` : chapter.siteName;
     if (linkable && (chapter.locked || chapter.external)) {

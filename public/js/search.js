@@ -1,7 +1,8 @@
 import { el, byId } from "./dom.js";
 import { mergeGroups } from "./group.js";
 import { searchTitles } from "./api.js";
-import { go } from "./router.js";
+import { go, replace } from "./router.js";
+import { onSourcesChange, selectedSources, setSelectedSources, sourcesReady } from "./sources.js";
 import { writeSeries } from "./series-cache.js";
 import { mediaUrl } from "./media.js";
 import { state } from "./state.js";
@@ -22,7 +23,20 @@ export function initSearch() {
     const query = input.value.trim();
     if (query.length < 2) return void setStatus("Type at least 2 characters");
 
-    go(`/search?${new URLSearchParams({ q: query })}`);
+    void (async () => {
+      await sourcesReady;
+      const sites = selectedSources();
+      go(`/search?${new URLSearchParams({ q: query, sites: sites.join(",") })}`);
+    })();
+  });
+
+  onSourcesChange(() => {
+    if (location.pathname !== "/search") return;
+    const params = new URLSearchParams(location.search);
+    if ((params.get("q") ?? "").trim().length < 2) return;
+    params.set("sites", selectedSources().join(","));
+    replace(`/search?${params}`);
+    void runSearch(params);
   });
 }
 
@@ -50,7 +64,27 @@ export async function runSearch(params) {
   document.title = `${query} — Shoko`;
 
   try {
-    const groups = await searchTitles(query);
+    await sourcesReady;
+    if (run !== state.searchRun) return;
+
+    const requested = params.has("sites")
+      ? (params.get("sites") ?? "").split(",").filter(Boolean)
+      : selectedSources();
+    const sites = params.has("sites") ? setSelectedSources(requested) : requested;
+    if (!params.has("sites") || params.get("sites") !== sites.join(",")) {
+      const next = new URLSearchParams(params);
+      next.set("sites", sites.join(","));
+      replace(`/search?${next}`);
+    }
+
+    if (!sites.length) {
+      setStatus("No sources selected");
+      resultsEl.append(el("p", "notice", "Choose at least one source to search."));
+      return;
+    }
+
+    setStatus(`Searching ${sites.length} source${sites.length === 1 ? "" : "s"}`);
+    const groups = await searchTitles(query, sites);
     if (run !== state.searchRun) return;
     renderGroups(groups);
   } catch (error) {
@@ -100,7 +134,9 @@ function card(item) {
 
   const body = el("div", "card-body");
   body.append(el("span", "card-title", item.title));
-  const meta = [item.type, item.type ? "" : item.meta].filter(Boolean).join(" · ");
+  const meta = [item.type, item.sites.join(" · "), item.type ? "" : item.meta]
+    .filter(Boolean)
+    .join(" · ");
   if (meta) body.append(el("span", "card-meta", meta));
 
   button.append(cover, body);
@@ -113,7 +149,7 @@ function fallback(title) {
 }
 
 function openTitle(item) {
-  writeSeries(item.title, item.series);
+  writeSeries(item.title, item.series, item.mergeKey);
   const params = new URLSearchParams({ title: item.title });
   const first = item.series[0];
   if (first) {
@@ -121,5 +157,6 @@ function openTitle(item) {
     params.set("url", first.url);
   }
   if (item.type) params.set("type", item.type);
+  if (item.mergeKey) params.set("merge", item.mergeKey);
   go(`/title?${params}`);
 }

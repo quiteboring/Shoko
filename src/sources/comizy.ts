@@ -12,14 +12,16 @@ function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function altTitles(item: { name?: string | null; altName?: string | null; altNames?: ComizyAlt[] | null }): string[] | undefined {
+function altTitles(item: {
+  name?: string | null;
+  altName?: string | null;
+  altNames?: ComizyAlt[] | null;
+}): string[] | undefined {
   const titles = (item.altNames ?? [])
     .map((alt) => (typeof alt === "string" ? alt : alt?.name))
     .filter((alt): alt is string => !!alt);
   if (item.altName && !titles.includes(item.altName)) titles.unshift(item.altName);
-  const padded = item.name
-    ? new RegExp(`^${escapeRegex(item.name)}\\s*[-\\u2013\\u2014:]`)
-    : null;
+  const padded = item.name ? new RegExp(`^${escapeRegex(item.name)}\\s*[-\\u2013\\u2014:]`) : null;
   const kept = padded ? titles.filter((alt) => !padded.test(alt)) : titles;
   return kept.length ? kept : undefined;
 }
@@ -114,16 +116,18 @@ export const comizy: Source = {
     const manga = parseComizyManga(await getHtml(ref));
     if (!manga?.id) throw new Error("could not read this series on comizy.io");
     const data = await getJson(`${API}/titles/${manga.id}/chapters`);
-    const chapters = (data?.data?.chapters ?? []).flatMap((chapter: { url?: string | null; name?: string | null }) => {
-      if (!chapter?.url || !chapter?.name) return [];
-      return [
-        {
-          site: "comizy",
-          title: chapter.name,
-          url: new URL(chapter.url, BASE).href,
-        },
-      ];
-    });
+    const chapters = (data?.data?.chapters ?? []).flatMap(
+      (chapter: { url?: string | null; name?: string | null }) => {
+        if (!chapter?.url || !chapter?.name) return [];
+        return [
+          {
+            site: "comizy",
+            title: chapter.name,
+            url: new URL(chapter.url, BASE).href,
+          },
+        ];
+      },
+    );
     if (!chapters.length) throw new Error("could not read this series on comizy.io");
     return dedupe(chapters);
   },

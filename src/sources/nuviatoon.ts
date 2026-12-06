@@ -42,7 +42,11 @@ type NuviChapter = {
   priceCoins?: number | null;
 };
 
-export function parseNuviChapters(items: NuviChapter[] = [], kind: string, slug: string): Chapter[] {
+export function parseNuviChapters(
+  items: NuviChapter[] = [],
+  kind: string,
+  slug: string,
+): Chapter[] {
   const chapters = items.flatMap((item) => {
     if (item?.number === undefined || item.number === null) return [];
     const locked = (item.priceCoins ?? 0) > 0;
@@ -87,7 +91,9 @@ export const nuviatoon: Source = {
       (item: NuviChapter) => String(item?.number) === decodeURIComponent(number),
     );
     if (!chapter?.id) throw new Error("could not find this chapter on nuviatoon.org");
-    const content = await getJson(`${API}/${kind === "comics" ? "comic" : "novel"}-chapters/${chapter.id}/content`);
+    const content = await getJson(
+      `${API}/${kind === "comics" ? "comic" : "novel"}-chapters/${chapter.id}/content`,
+    );
     const urls = (content.data?.pages ?? [])
       .map((page: { url?: string }) => page?.url)
       .filter((url: unknown): url is string => typeof url === "string");

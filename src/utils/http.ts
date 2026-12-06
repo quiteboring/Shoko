@@ -35,16 +35,15 @@ export function getHtmlRaw(url: string, headers: Record<string, string>): Promis
         resolve(Buffer.concat(chunks).toString("utf8"));
       });
     });
-    req.setTimeout(15_000, () => req.destroy(new Error(`request timed out for ${new URL(url).hostname}`)));
+    req.setTimeout(15_000, () =>
+      req.destroy(new Error(`request timed out for ${new URL(url).hostname}`)),
+    );
     req.on("error", reject);
     req.end();
   });
 }
 
-export async function getJson(
-  url: string,
-  headers: Record<string, string> = {},
-): Promise<any> {
+export async function getJson(url: string, headers: Record<string, string> = {}): Promise<any> {
   const res = await fetch(url, {
     headers: {
       "User-Agent": FIREFOX_UA,

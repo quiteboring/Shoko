@@ -26,7 +26,10 @@ export function hostOf(url: string): string | null {
 export function matchesQuery(title: string, query: string): boolean {
   const squash = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
   if (squash(title).includes(squash(query))) return true;
-  const words = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 1);
+  const words = query
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length > 1);
   if (!words.length) return true;
   const haystack = title.toLowerCase();
   return words.every((word) => haystack.includes(word));

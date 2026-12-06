@@ -1,10 +1,15 @@
 import { titleKey } from "./group.js";
 
-const PREFIX = "shoko:series:";
+const PREFIX = "shoko:series:v2:";
 
-export function readSeries(title) {
+function cacheKey(title, mergeKey) {
+  const base = PREFIX + titleKey(title);
+  return mergeKey ? `${base}:${mergeKey}` : base;
+}
+
+export function readSeries(title, mergeKey) {
   try {
-    const raw = sessionStorage.getItem(PREFIX + titleKey(title));
+    const raw = sessionStorage.getItem(cacheKey(title, mergeKey));
     const parsed = raw ? JSON.parse(raw) : null;
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -12,10 +17,16 @@ export function readSeries(title) {
   }
 }
 
-export function writeSeries(title, series) {
+export function writeSeries(title, series, mergeKey) {
   try {
-    const slim = series.map(({ site, siteName, url, cover, type }) => ({ site, siteName, url, cover, type }));
-    sessionStorage.setItem(PREFIX + titleKey(title), JSON.stringify(slim));
-  } catch {
-  }
+    const slim = series.map(({ site, siteName, url, cover, type, mergeKey }) => ({
+      site,
+      siteName,
+      url,
+      cover,
+      type,
+      mergeKey,
+    }));
+    sessionStorage.setItem(cacheKey(title, mergeKey), JSON.stringify(slim));
+  } catch {}
 }

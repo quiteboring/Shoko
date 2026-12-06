@@ -27,7 +27,10 @@ export function parseDivaSearch(data: { series?: DivaSeries[] }): Series[] {
           title: series.title,
           url: `${BASE}/series/${slug}`,
           cover: series.coverImage ? new URL(series.coverImage, BASE).href : undefined,
-          meta: [series.type?.toLowerCase(), series.status?.toLowerCase()].filter(Boolean).join(" · ") || undefined,
+          meta:
+            [series.type?.toLowerCase(), series.status?.toLowerCase()]
+              .filter(Boolean)
+              .join(" · ") || undefined,
           type: series.type?.toLowerCase() || undefined,
         },
       ];
@@ -86,7 +89,8 @@ function divaChapterLocks(html: string): Map<string, boolean> {
     for (const chapter of list) {
       if (!chapter || typeof chapter !== "object") continue;
       const entry = chapter as { number?: unknown; isLocked?: unknown };
-      if (typeof entry.number === "number") locks.set(String(entry.number), entry.isLocked === true);
+      if (typeof entry.number === "number")
+        locks.set(String(entry.number), entry.isLocked === true);
     }
     return locks;
   } catch {

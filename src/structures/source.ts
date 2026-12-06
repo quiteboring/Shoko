@@ -8,6 +8,9 @@ export type Series = {
   meta?: string;
   type?: string;
   altTitles?: string[];
+  authors?: string[];
+  mergeKey?: string;
+  description?: string;
 };
 
 export type Chapter = {

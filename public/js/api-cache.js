@@ -61,8 +61,7 @@ function prune() {
         const entry = JSON.parse(raw);
         storedAt = Number(entry?.storedAt) || 0;
         expiresAt = Number(entry?.expiresAt) || 0;
-      } catch {
-      }
+      } catch {}
 
       if (expiresAt <= Date.now()) {
         sessionStorage.removeItem(name);
@@ -79,8 +78,7 @@ function prune() {
       sessionStorage.removeItem(oldest.name);
       chars -= oldest.size;
     }
-  } catch {
-  }
+  } catch {}
 }
 
 function writeStored(key, entry) {
@@ -99,8 +97,7 @@ function writeStored(key, entry) {
     prune();
     try {
       sessionStorage.setItem(key, raw);
-    } catch {
-    }
+    } catch {}
   }
 }
 

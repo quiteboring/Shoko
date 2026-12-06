@@ -106,7 +106,8 @@ export function initReader() {
 
 function onKeydown(event) {
   if (reader.hidden || picker.open) return;
-  if (event.target instanceof HTMLElement && event.target.closest("input, select, textarea")) return;
+  if (event.target instanceof HTMLElement && event.target.closest("input, select, textarea"))
+    return;
   if (event.key === "Escape") {
     if (!settingsPanel.hidden) return closeSettings();
     return closeReader();
@@ -157,7 +158,11 @@ export function openReaderFromParams(params) {
 
 export async function openReader(chapter, push = true) {
   if (push) {
-    const params = new URLSearchParams({ site: chapter.site, url: chapter.url, title: chapter.title });
+    const params = new URLSearchParams({
+      site: chapter.site,
+      url: chapter.url,
+      title: chapter.title,
+    });
     if (state.seriesTitle) params.set("series", state.seriesTitle);
     if (state.type) params.set("type", state.type);
 
@@ -377,7 +382,9 @@ function showPage(index) {
   }
   const changed = pageIndex !== Math.min(Math.max(index, 0), pageCount - 1);
   pageIndex = Math.min(Math.max(index, 0), pageCount - 1);
-  pageNodes.forEach((node, position) => node.classList.toggle("is-current", position === pageIndex));
+  pageNodes.forEach((node, position) =>
+    node.classList.toggle("is-current", position === pageIndex),
+  );
   if (changed) pageNodes[pageIndex]?.scrollTo({ top: 0 });
   markTall(pageNodes[pageIndex]);
 
@@ -475,8 +482,7 @@ async function toggleFullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await reader.requestFullscreen();
-  } catch {
-  }
+  } catch {}
 }
 
 function scheduleProgress() {
@@ -492,21 +498,18 @@ function readPrefs() {
   try {
     const legacy = localStorage.getItem(LEGACY_MODE_KEY);
     if (legacy === "page") prefs.mode = "page";
-  } catch {
-  }
+  } catch {}
   try {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null");
     if (raw && typeof raw === "object") Object.assign(prefs, raw);
-  } catch {
-  }
+  } catch {}
   return prefs;
 }
 
 function savePrefs() {
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-  }
+  } catch {}
 }
 
 function setPref(key, value) {
@@ -527,7 +530,10 @@ function syncSettings() {
   const vertical = isVerticalFormat();
   for (const button of settingsPanel.querySelectorAll("[data-pref]")) {
     const pref = button.dataset.pref;
-    const active = vertical && pref === "mode" ? readingMode === button.dataset.value : prefs[pref] === button.dataset.value;
+    const active =
+      vertical && pref === "mode"
+        ? readingMode === button.dataset.value
+        : prefs[pref] === button.dataset.value;
     button.setAttribute("aria-pressed", String(active));
     button.disabled = vertical && button.dataset.pref === "mode" && button.dataset.value === "page";
   }

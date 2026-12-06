@@ -13,15 +13,11 @@ npm install
 npm start
 ```
 
-## API
+`npm start` and `npm run dev` load `.env` when it exists. Fill in `REDIS_URL` (an Upstash connection string) to enable the shared cache; everything else has a sensible default.
 
-| Route | Purpose |
-| --- | --- |
-| `GET /api/sources` | ids and names of registered sources |
-| `GET /api/search?q=` | per-source search results, 2-100 characters |
-| `GET /api/chapters?site=&url=` | chapter list for one series |
-| `GET /api/pages?site=&url=` | image URLs for one chapter |
-| `GET /img?url=` | image proxy for hosts that need a referer |
+## Install as an app
+
+Shoko ships a web app manifest and a service worker, so it can be installed like a native app. In Chrome or Edge use the install button in the address bar; on iPhone or iPad open it in Safari and pick Share → Add to Home Screen. The service worker needs HTTPS (or `localhost`), and the installed app opens without browser chrome.
 
 ## License
 

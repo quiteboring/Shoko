@@ -1,9 +1,10 @@
 export function titleKey(title) {
   const key = String(title)
+    .normalize("NFKC")
     .toLowerCase()
-    .replace(/\([^)]*\)/g, " ")
-    .replace(/^(the|a|an)\s+/i, "")
-    .replace(/[^\p{L}\p{N}]+/gu, "");
+    .replace(/[\'’`]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
   return key || String(title).trim().toLowerCase();
 }
 
@@ -16,23 +17,56 @@ export function hasTitleKey(series, key) {
 }
 
 export function normalizeType(type) {
-  return String(type ?? "").trim().toLowerCase();
+  return String(type ?? "")
+    .trim()
+    .toLowerCase();
+}
+
+function authorKeys(series) {
+  const keys = new Set();
+  for (const value of series.authors ?? []) {
+    for (const part of String(value).split(/\s*(?:,|;|\/|&|\band\b)\s*/i)) {
+      const key = titleKey(part);
+      if (key.length > 1 && !/^(unknown|none|updating)$/.test(key)) keys.add(key);
+    }
+  }
+  return keys;
+}
+
+function authorsCompatible(left, right) {
+  const a = authorKeys(left);
+  const b = authorKeys(right);
+  if (!a.size && !b.size) return true;
+  if (!a.size || !b.size) return false;
+  return [...a].some((key) => b.has(key));
 }
 
 export function mergeGroups(groups) {
   const buckets = [];
+  const seenSeries = new Set();
   for (const group of groups) {
     for (const series of group.results ?? []) {
+      const identity = `${series.site}\u0000${series.url}`;
+      if (seenSeries.has(identity)) continue;
+      seenSeries.add(identity);
+
       const keys = seriesKeys(series);
       const type = normalizeType(series.type);
 
       let bucket = buckets.find((entry) => {
+        if (entry.series.some((existing) => existing.site === series.site)) return false;
         const sameType = !type || !entry.type || entry.type === type;
-        return sameType && keys.some((key) => entry.keys.has(key));
+        if (!sameType) return false;
+        if (series.mergeKey || entry.mergeKey) {
+          return !!series.mergeKey && series.mergeKey === entry.mergeKey;
+        }
+        if (!keys.some((key) => entry.keys.has(key))) return false;
+        return entry.series.every((existing) => authorsCompatible(existing, series));
       });
       if (!bucket) {
         bucket = {
           keys: new Set(),
+          mergeKey: series.mergeKey || undefined,
           title: series.title,
           type: type || undefined,
           cover: undefined,
@@ -48,7 +82,10 @@ export function mergeGroups(groups) {
 
       bucket.series.push(series);
       if (!bucket.sites.includes(series.siteName)) bucket.sites.push(series.siteName);
-      if (series.cover && (!bucket.cover || (bucket.coverSite === "mangadex" && series.site !== "mangadex"))) {
+      if (
+        series.cover &&
+        (!bucket.cover || (bucket.coverSite === "mangadex" && series.site !== "mangadex"))
+      ) {
         bucket.cover = series.cover;
         bucket.coverSite = series.site;
       }

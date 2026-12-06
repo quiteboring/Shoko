@@ -38,7 +38,9 @@ export function parseVortexSearch(data: { posts?: VortexPost[] }): Series[] {
           url: `${BASE}/series/${post.slug}?id=${post.id ?? ""}`,
           cover: post.featuredImage,
           latest: latest != null ? `Chapter ${latest}` : undefined,
-          meta: [post.seriesStatus?.toLowerCase(), post.releaseYear].filter(Boolean).join(" · ") || undefined,
+          meta:
+            [post.seriesStatus?.toLowerCase(), post.releaseYear].filter(Boolean).join(" · ") ||
+            undefined,
           type: post.seriesType?.toLowerCase() || undefined,
         },
       ];
@@ -46,7 +48,10 @@ export function parseVortexSearch(data: { posts?: VortexPost[] }): Series[] {
   );
 }
 
-export function parseVortexChapters(data: { post?: { chapters?: VortexChapter[] } }, slug: string): Chapter[] {
+export function parseVortexChapters(
+  data: { post?: { chapters?: VortexChapter[] } },
+  slug: string,
+): Chapter[] {
   return dedupe(
     (data.post?.chapters ?? []).flatMap((chapter) => {
       if (chapter.slug == null || chapter.number == null) return [];
@@ -71,9 +76,7 @@ export function parseVortexPages(html: string): string[] {
       Number($(a).attr("data-reader-index") ?? 0) - Number($(b).attr("data-reader-index") ?? 0),
   );
   return unique(
-    images
-      .map((image) => $(image).attr("src") ?? "")
-      .filter((src) => /^https?:\/\//i.test(src)),
+    images.map((image) => $(image).attr("src") ?? "").filter((src) => /^https?:\/\//i.test(src)),
   );
 }
 
@@ -91,7 +94,9 @@ export const vortexscans: Source = {
     const id = url.searchParams.get("id");
     const slug = url.pathname.match(/^\/series\/([^/]+)$/)?.[1] ?? "";
     if (!id) throw new Error("vortexscans series id missing");
-    const data = JSON.parse(await getHtml(`${API}/api/chapters?postId=${id}&skip=0&take=all&order=desc`));
+    const data = JSON.parse(
+      await getHtml(`${API}/api/chapters?postId=${id}&skip=0&take=all&order=desc`),
+    );
     return parseVortexChapters(data, slug);
   },
   async pages(ref) {

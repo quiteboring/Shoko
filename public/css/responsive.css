@@ -1,9 +1,24 @@
 @media (max-width: 900px) {
-  .site-header { padding: 0 22px; gap: 20px; }
-  .brand-sub { display: none; }
-  main { padding: 0 22px 56px; }
-  .hero { min-height: 0; padding: 72px 0 56px; }
-  .search input { width: min(38vw, 320px); }
+  .site-header {
+    padding: 0 22px;
+    gap: 20px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  main {
+    padding: 0 22px 56px;
+  }
+  .hero {
+    min-height: 0;
+    padding: 72px 0 56px;
+  }
+  .search input {
+    width: min(38vw, 320px);
+  }
+  .search .source-button {
+    padding: 0 12px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -13,39 +28,123 @@
     gap: 0;
     padding: 16px 18px 0;
   }
-  .brand { padding-bottom: 14px; }
+  .brand {
+    padding-bottom: 14px;
+  }
   .search {
     width: 100%;
     margin: 0;
     border-left: 0;
     border-top: 1px solid var(--line);
   }
-  .search input { flex: 1; width: auto; height: 46px; padding: 0 4px; }
-  .search-prefix { padding: 0 10px 0 0; }
-  .search button { padding: 0 18px; }
-  main { padding: 0 18px 48px; }
-  .hero h1 { font-size: clamp(40px, 13vw, 64px); }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 22px 14px; }
-  .dialog-head { flex-direction: column; gap: 18px; padding: 20px; }
-  .dialog-tools { width: 100%; flex-wrap: wrap; justify-content: space-between; }
-  .chapter-filter { width: 100%; max-width: none; order: 3; }
-  .dialog .chapter-list { padding: 0 20px 8px; }
-  .chapter-group { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .chapter-sources { justify-content: flex-start; }
-  .series-head { flex-direction: column; gap: 20px; }
-  .series-cover { width: 112px; }
+  .search input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 46px;
+    padding: 0 4px;
+  }
+  .search-prefix {
+    padding: 0 10px 0 0;
+  }
+  .search button {
+    padding: 0 14px;
+  }
+  .search .source-button {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .source-actions {
+    flex-wrap: wrap;
+    padding: 14px 20px;
+  }
+  .source-actions .dialog-meta {
+    width: 100%;
+    margin: 0;
+  }
+  .source-list {
+    padding: 4px 20px 16px;
+  }
+  main {
+    padding: 0 18px 48px;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 13vw, 64px);
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+    gap: 22px 14px;
+  }
+  .dialog-head {
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+  }
+  .dialog-tools {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .chapter-filter {
+    width: 100%;
+    max-width: none;
+    order: 3;
+  }
+  .dialog .chapter-list {
+    padding: 0 20px 8px;
+  }
+  .chapter-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .chapter-sources {
+    justify-content: flex-start;
+  }
+  .series-head {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .series-cover {
+    width: 112px;
+  }
   .reader-bar {
     align-items: flex-start;
     flex-direction: column;
     gap: 12px;
     padding: 13px 18px;
   }
-  .reader-tools { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-  .chapter-button { flex: 1 1 auto; max-width: none; justify-content: center; }
-  .reader-heading { min-width: 0; }
-  .reader-series { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .reader-group { flex-wrap: wrap; justify-content: flex-end; }
-  .reader-pages { padding: 18px 0 64px; }
-  .reader-pages img { width: 100%; }
-  footer { flex-direction: column; gap: 8px; }
+  .reader-tools {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .chapter-button {
+    flex: 1 1 auto;
+    max-width: none;
+    justify-content: center;
+  }
+  .reader-heading {
+    min-width: 0;
+  }
+  .reader-series {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reader-group {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .reader-pages {
+    padding: 18px 0 64px;
+  }
+  .reader-pages img {
+    width: 100%;
+  }
+  footer {
+    flex-direction: column;
+    gap: 8px;
+  }
 }

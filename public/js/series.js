@@ -7,8 +7,10 @@ import { readSeries, writeSeries } from "./series-cache.js";
 import { state } from "./state.js";
 import { mediaUrl } from "./media.js";
 import { openReader } from "./reader.js";
+import { selectedSources, sourcesReady } from "./sources.js";
 
 const pageEl = byId("series");
+const sourceButton = byId("source-button");
 const resultsEl = byId("results");
 const heroEl = byId("hero");
 const coverEl = byId("series-cover");
@@ -37,8 +39,14 @@ export function openSeriesFromParams(params) {
   }
   const site = params.get("site") ?? "";
   const url = params.get("url") ?? "";
-  const series = site && url ? [{ site, url }] : [];
-  void openSeries({ title, type: params.get("type") ?? "", series });
+  const mergeKey = params.get("merge") ?? "";
+  const series = site && url ? [{ site, url, mergeKey: mergeKey || undefined }] : [];
+  void openSeries({
+    title,
+    type: params.get("type") ?? "",
+    mergeKey: mergeKey || undefined,
+    series,
+  });
   return true;
 }
 
@@ -50,6 +58,7 @@ export async function openSeries(item) {
   pageEl.hidden = false;
   resultsEl.hidden = true;
   heroEl.hidden = true;
+  if (sourceButton) sourceButton.hidden = true;
   backLink.href = history.state?.from ?? "/";
   document.title = `${item.title} — Shoko`;
   titleEl.textContent = item.title;
@@ -94,34 +103,47 @@ export async function openSeries(item) {
 }
 
 async function resolveSeries(item) {
-  const known = [...(item.series ?? []), ...readSeries(item.title)];
-  if (known.length) return uniqueSources(known);
+  const provided = item.series ?? [];
+  const cached = readSeries(item.title, item.mergeKey);
+  if (cached.length) return uniqueSources([...provided, ...cached]);
+  if (provided.length > 1) return uniqueSources(provided);
+  if (!item.mergeKey && provided.length) return uniqueSources(provided);
+
+  await sourcesReady;
+  const sites = selectedSources();
+  if (!sites.length) return uniqueSources(provided);
 
   const key = titleKey(item.title);
   const found = [];
   try {
-    for (const group of await searchTitles(item.title)) {
+    for (const group of await searchTitles(item.title, sites)) {
       for (const result of group.results ?? []) {
-        if (hasTitleKey(result, key)) found.push(result);
+        if (item.mergeKey) {
+          if (result.mergeKey === item.mergeKey) found.push(result);
+        } else if (!result.mergeKey && hasTitleKey(result, key)) {
+          found.push(result);
+        }
       }
     }
-  } catch {
-  }
-  const series = uniqueSources(found);
-  if (series.length) writeSeries(item.title, series);
+  } catch {}
+  const series = uniqueSources([...provided, ...found]);
+  if (series.length) writeSeries(item.title, series, item.mergeKey);
   return series;
 }
 
 function uniqueSources(entries) {
   const unique = [];
+  const bySite = new Map();
   for (const entry of entries) {
     if (!entry || typeof entry.site !== "string" || typeof entry.url !== "string") continue;
-    const seen = unique.find((other) => other.site === entry.site && other.url === entry.url);
+    const seen = bySite.get(entry.site);
     if (!seen) {
-      unique.push({ ...entry });
+      const copy = { ...entry };
+      bySite.set(entry.site, copy);
+      unique.push(copy);
       continue;
     }
-    for (const key of ["cover", "type", "siteName"]) {
+    for (const key of ["cover", "type", "siteName", "mergeKey"]) {
       if (!seen[key] && entry[key]) seen[key] = entry[key];
     }
   }
@@ -130,7 +152,10 @@ function uniqueSources(entries) {
 
 function renderHeader(item, series) {
   coverEl.replaceChildren();
-  const cover = (series.find((entry) => entry.cover && entry.site !== "mangadex") ?? series.find((entry) => entry.cover))?.cover;
+  const cover = (
+    series.find((entry) => entry.cover && entry.site !== "mangadex") ??
+    series.find((entry) => entry.cover)
+  )?.cover;
   if (cover && /^(https?:\/\/|\/)/i.test(cover)) {
     const image = el("img");
     image.src = mediaUrl(cover);
@@ -161,6 +186,7 @@ export function closeSeries(navigate = true) {
   if (pageEl.hidden) return;
   pageEl.hidden = true;
   resultsEl.hidden = false;
+  if (sourceButton) sourceButton.hidden = false;
   state.chapterRun++;
   if (navigate) leave("/title");
 }

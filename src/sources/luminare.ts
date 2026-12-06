@@ -43,7 +43,8 @@ export function parseLuminareChapters(html: string): Chapter[] {
     const link = $(anchor);
     const href = link.attr("href");
     if (!href) return;
-    const label = clean(link.find(".ttl").first().text()) || clean(link.find(".k-ch").first().text());
+    const label =
+      clean(link.find(".ttl").first().text()) || clean(link.find(".k-ch").first().text());
     if (!label) return;
     items.push({
       site: "luminare",
@@ -81,7 +82,8 @@ export const luminare: Source = {
   },
   async pages(ref) {
     const pages = parseLuminarePages(await getHtmlRaw(ref, NAV_HEADERS));
-    if (!pages.length) throw new Error("this chapter has no readable pages on luminaretranslations.com");
+    if (!pages.length)
+      throw new Error("this chapter has no readable pages on luminaretranslations.com");
     return pages;
   },
   owns: (ref) => hostOf(ref) === "luminaretranslations.com",
