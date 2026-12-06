@@ -84,6 +84,10 @@ const server = createServer(async (req, res) => {
       }
     }
 
+    if ((url.pathname === "/img" || url.pathname.startsWith("/api/")) && !sameOrigin(req)) {
+      return sendJson(req, res, 403, { error: "forbidden" });
+    }
+
     if (url.pathname === "/img") {
       if (throttled(req, res, IMAGE_LIMIT, "image")) return;
 
@@ -277,6 +281,21 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
       void shutdownRedis().finally(() => process.exit(0));
     }, 8_000).unref();
   });
+}
+
+function sameOrigin(req: IncomingMessage): boolean {
+  const site = req.headers["sec-fetch-site"];
+  const value = Array.isArray(site) ? site[0] : site;
+  if (value) return value === "same-origin";
+
+  const host = req.headers.host;
+  const source = req.headers.origin ?? req.headers.referer;
+  if (!host || !source) return false;
+  try {
+    return new URL(source).host.toLowerCase() === host.toLowerCase();
+  } catch {
+    return false;
+  }
 }
 
 function throttled(

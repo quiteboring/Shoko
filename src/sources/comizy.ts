@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import { getHtml, getJson } from "../utils/http.ts";
 import { dedupe, hostOf } from "../utils/html.ts";
-import type { Chapter, Series, Source } from "../structures/source.ts";
+import type { Series, Source } from "../structures/source.ts";
 
 const BASE = "https://comizy.io";
 const API = "https://api.comizy.io";
@@ -71,20 +71,6 @@ export type ComizyManga = {
 
 export function parseComizyManga(html: string): ComizyManga | null {
   return nextData(html)?.props?.pageProps?.initialManga ?? null;
-}
-
-export function parseComizyChapters(html: string): Chapter[] {
-  const manga = parseComizyManga(html);
-  return (manga?.chapters ?? []).flatMap((chapter) => {
-    if (!chapter?.url || !chapter?.name) return [];
-    return [
-      {
-        site: "comizy",
-        title: chapter.name,
-        url: new URL(chapter.url, BASE).href,
-      },
-    ];
-  });
 }
 
 export function parseComizyPages(html: string): string[] {

@@ -34,8 +34,3 @@ export function matchesQuery(title: string, query: string): boolean {
   const haystack = title.toLowerCase();
   return words.every((word) => haystack.includes(word));
 }
-
-export function splitChapterText(text: string): { title: string; meta?: string } {
-  const parts = clean(text).match(/^(Chapter\s+[\d.]+)\s*(.*)$/i);
-  return parts ? { title: parts[1], meta: parts[2] || undefined } : { title: clean(text) };
-}
