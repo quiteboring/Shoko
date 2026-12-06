@@ -22,14 +22,29 @@ const readerFootPrev = byId("reader-foot-prev");
 const readerFootNext = byId("reader-foot-next");
 const picker = byId("chapter-picker");
 const pickerTitle = byId("picker-title");
+const readerBar = document.querySelector(".reader-bar");
+const readerHud = byId("reader-hud");
+const readerHudCount = byId("reader-hud-count");
+const readerHudChapters = byId("reader-hud-chapters");
+const readerHudChapterLabel = byId("reader-hud-chapter-label");
+const readerHudPrev = byId("reader-hud-prev");
+const readerHudNext = byId("reader-hud-next");
+const readerHudSettings = byId("reader-hud-settings");
+const readerHudFullscreen = byId("reader-hud-fullscreen");
+const readerHudClose = byId("reader-hud-close");
 
 const PREFS_KEY = "shoko:reader-prefs";
 const LEGACY_MODE_KEY = "shoko:reader-mode";
-const DEFAULTS = { mode: "scroll", width: "normal", gap: "on" };
+const DEFAULTS = { mode: "scroll", width: "normal", gap: "on", motion: "snap" };
 const TALL_RATIO = 1.6;
+const MOBILE_QUERY = window.matchMedia("(max-width: 640px)");
+const HUD_HIDE_MS = 4000;
+const TAP_SLOP = 12;
+const TAP_MS = 450;
 
 const settingsPanel = byId("reader-settings-panel");
 const settingsButton = byId("reader-settings");
+const readerMotionRow = byId("reader-motion-row");
 let prefs = readPrefs();
 let readingMode = prefs.mode === "page" ? "page" : "scroll";
 let pageNodes = [];
@@ -37,6 +52,9 @@ let pageCount = 0;
 let pageIndex = 0;
 let progressFrame = 0;
 let wheelTurn = 0;
+let hudTimer = 0;
+let press = null;
+let pageScrollAt = 0;
 
 const pickerList = createChapterList({
   list: byId("picker-list"),
@@ -65,17 +83,24 @@ export function initReader() {
   readerFootPrev.addEventListener("click", () => goSibling(1));
   readerFootNext.addEventListener("click", () => goSibling(-1));
 
-  readerSources.addEventListener("change", () => {
-    const group = state.reading ? state.readingGroups[state.reading.index] : null;
-    const entry = group?.sources.find((candidate) => candidate.url === readerSources.value);
-    if (entry) openReader(entry);
-    else renderSourcePicker();
+  readerHudChapters.addEventListener("click", () => {
+    hideHud();
+    openPicker();
   });
+  readerHudPrev.addEventListener("click", () => goSibling(1));
+  readerHudNext.addEventListener("click", () => goSibling(-1));
+  readerHudSettings.addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleSettings();
+  });
+  readerHudFullscreen.addEventListener("click", () => toggleFullscreen());
+  readerHudClose.addEventListener("click", () => closeReader());
+
+  readerSources.addEventListener("change", () => pickSource(readerSources.value));
 
   settingsButton.addEventListener("click", (event) => {
     event.stopPropagation();
-    settingsPanel.hidden = !settingsPanel.hidden;
-    settingsButton.setAttribute("aria-expanded", String(!settingsPanel.hidden));
+    toggleSettings();
   });
 
   settingsPanel.addEventListener("click", (event) => {
@@ -85,23 +110,118 @@ export function initReader() {
 
   document.addEventListener("click", (event) => {
     if (settingsPanel.hidden) return;
-    if (event.target.closest("#reader-settings, #reader-settings-panel")) return;
+    if (event.target.closest("#reader-settings, #reader-settings-panel, #reader-hud-settings"))
+      return;
     closeSettings();
   });
 
   readerFullscreen.addEventListener("click", () => toggleFullscreen());
 
-  readerPages.addEventListener("click", (event) => {
-    if (readingMode !== "page" || !pageCount) return;
-    if (event.target.closest("button, a")) return;
-    if (event.clientX < window.innerWidth * 0.4) previousPage();
-    else nextPage();
+  reader.addEventListener("click", onReaderClick);
+  reader.addEventListener("pointerdown", onPointerDown);
+  reader.addEventListener("pointermove", onPointerMove);
+  reader.addEventListener("pointercancel", () => {
+    press = null;
   });
-
   readerPages.addEventListener("wheel", onWheel, { passive: false });
-  reader.addEventListener("scroll", scheduleProgress, { passive: true });
+  reader.addEventListener("scroll", onReaderScroll, { passive: true, capture: true });
   document.addEventListener("keydown", onKeydown);
+  window.addEventListener("resize", () => {
+    if (!settingsPanel.hidden) placeSettings();
+    if (readingMode === "page" && !reader.hidden) showPage(pageIndex, "auto");
+  });
+  MOBILE_QUERY.addEventListener("change", () => hideHud());
   applyPrefs();
+}
+
+function onPointerDown(event) {
+  if (!MOBILE_QUERY.matches || event.button !== 0) return;
+  press = { x: event.clientX, y: event.clientY, at: performance.now(), moved: false };
+}
+
+function onPointerMove(event) {
+  if (!press) return;
+  if (
+    Math.abs(event.clientX - press.x) > TAP_SLOP ||
+    Math.abs(event.clientY - press.y) > TAP_SLOP
+  ) {
+    press.moved = true;
+  }
+}
+
+function takeTap() {
+  const tap = press;
+  press = null;
+  if (!tap) return true;
+  return !tap.moved && performance.now() - tap.at <= TAP_MS;
+}
+
+function onReaderClick(event) {
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target) return;
+  if (
+    target.closest(
+      ".reader-bar, .reader-hud, .settings-panel, .reader-foot, button, a, input, select, textarea",
+    )
+  ) {
+    return;
+  }
+  const mobile = MOBILE_QUERY.matches;
+  if (mobile && !takeTap()) return;
+
+  if (readingMode === "page" && pageCount) {
+    if (mobile) return toggleHud();
+    const ratio = event.clientX / Math.max(1, window.innerWidth);
+    if (ratio < 0.4) previousPage();
+    else nextPage();
+    return;
+  }
+
+  if (mobile) toggleHud();
+}
+
+function onReaderScroll(event) {
+  const pageTrack = readingMode === "page" && event.target === readerPages;
+  const programmatic = pageTrack && performance.now() - pageScrollAt < 700;
+  if (!programmatic) hideHud();
+  if (pageTrack && !programmatic) syncPageFromScroll();
+  scheduleProgress();
+}
+
+function pickSource(url) {
+  const group = state.reading ? state.readingGroups[state.reading.index] : null;
+  const entry = group?.sources.find((candidate) => candidate.url === url);
+  if (entry) openReader(entry);
+  else renderSourcePicker();
+}
+
+function showHud() {
+  if (!MOBILE_QUERY.matches || reader.hidden) return;
+  readerHud.classList.add("is-open");
+  readerHud.setAttribute("aria-hidden", "false");
+  clearHudTimer();
+  hudTimer = window.setTimeout(() => {
+    hudTimer = 0;
+    if (settingsPanel.hidden) hideHud();
+  }, HUD_HIDE_MS);
+}
+
+function hideHud() {
+  clearHudTimer();
+  readerHud.classList.remove("is-open");
+  readerHud.setAttribute("aria-hidden", "true");
+  closeSettings();
+}
+
+function clearHudTimer() {
+  if (!hudTimer) return;
+  window.clearTimeout(hudTimer);
+  hudTimer = 0;
+}
+
+function toggleHud() {
+  if (readerHud.classList.contains("is-open")) hideHud();
+  else showHud();
 }
 
 function onKeydown(event) {
@@ -135,11 +255,17 @@ function onKeydown(event) {
 
 function openPicker() {
   if (!state.reading) return;
+  hideHud();
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   pickerTitle.textContent = state.seriesTitle || "Chapters";
   pickerList.clearFilter();
   pickerList.reset(state.readingGroups, state.chapterFailures);
   picker.showModal();
-  byId("picker-filter").focus();
+  if (!MOBILE_QUERY.matches && !window.matchMedia("(pointer: coarse)").matches) {
+    byId("picker-filter").focus();
+  } else {
+    byId("picker-close").focus();
+  }
 }
 
 export function openReaderFromParams(params) {
@@ -174,10 +300,16 @@ export async function openReader(chapter, push = true) {
   pageNodes = [];
   pageCount = 0;
   pageIndex = 0;
+  press = null;
   if (picker.open) picker.close();
   closeSettings();
   document.title = `${chapter.title} — Shoko`;
   readerSeries.textContent = chapter.title;
+  readerHudChapterLabel.textContent = chapter.title || "Chapters";
+  readerHudChapters.setAttribute(
+    "aria-label",
+    `Open the chapter list — ${chapter.title || "chapters"}`,
+  );
   readerTitle.textContent = state.seriesTitle || chapter.title;
   readerTitleLink.href = titleUrl() ?? "/";
   readerProgressBar.style.transform = "scaleX(0)";
@@ -187,6 +319,7 @@ export async function openReader(chapter, push = true) {
   reader.scrollTop = 0;
   updateReaderNav();
   applyMode();
+  if (readerHud.classList.contains("is-open")) showHud();
 
   try {
     const data = await loadPages(chapter);
@@ -255,6 +388,8 @@ export function closeReader(navigate = true) {
   pageNodes = [];
   pageCount = 0;
   pageIndex = 0;
+  press = null;
+  hideHud();
   updateReaderNav();
   updateProgress();
   reader.hidden = true;
@@ -325,6 +460,9 @@ function updateReaderNav() {
   readerNext.hidden = !hasContext;
   readerPrev.disabled = !previous;
   readerNext.disabled = !next;
+  readerHudChapters.disabled = !hasContext || !state.readingGroups.length;
+  readerHudPrev.disabled = !previous;
+  readerHudNext.disabled = !next;
   readerFoot.hidden = !hasContext;
   readerFootPrev.disabled = !previous;
   readerFootNext.disabled = !next;
@@ -358,6 +496,7 @@ function isVerticalFormat() {
 }
 
 function applyMode() {
+  readingMode = prefs.mode === "page" ? "page" : "scroll";
   const vertical = isVerticalFormat();
   if (vertical) readingMode = "scroll";
   const paged = readingMode === "page";
@@ -366,22 +505,19 @@ function applyMode() {
   syncSettings();
 
   if (!paged) {
+    readerPages.scrollLeft = 0;
     updateProgress();
     return;
   }
   pageNodes.forEach(markTall);
-  showPage(pageIndex);
+  showPage(pageIndex, "auto");
   reader.scrollTop = 0;
 }
 
-function showPage(index) {
-  if (!pageCount) {
-    pageIndex = 0;
-    updateProgress();
-    return;
-  }
-  const changed = pageIndex !== Math.min(Math.max(index, 0), pageCount - 1);
-  pageIndex = Math.min(Math.max(index, 0), pageCount - 1);
+function activatePage(index) {
+  const clamped = Math.min(Math.max(index, 0), pageCount - 1);
+  const changed = clamped !== pageIndex;
+  pageIndex = clamped;
   pageNodes.forEach((node, position) =>
     node.classList.toggle("is-current", position === pageIndex),
   );
@@ -395,15 +531,46 @@ function showPage(index) {
   updateProgress();
 }
 
+function showPage(index, behavior = "auto") {
+  if (!pageCount) {
+    pageIndex = 0;
+    updateProgress();
+    return;
+  }
+  activatePage(index);
+  const node = pageNodes[pageIndex];
+  if (node) {
+    pageScrollAt = performance.now();
+    readerPages.scrollTo({ left: node.offsetLeft, behavior });
+  }
+}
+
+function syncPageFromScroll() {
+  if (readingMode !== "page" || !pageCount) return;
+  const left = readerPages.scrollLeft;
+  let nearest = 0;
+  let distance = Infinity;
+  for (let index = 0; index < pageNodes.length; index++) {
+    const delta = Math.abs(pageNodes[index].offsetLeft - left);
+    if (delta < distance) {
+      distance = delta;
+      nearest = index;
+    }
+  }
+  if (nearest !== pageIndex) activatePage(nearest);
+}
+
 function updateProgress() {
   if (!pageCount) {
     readerProgressBar.style.transform = "scaleX(0)";
     readerCount.textContent = "";
+    readerHudCount.textContent = "";
     return;
   }
 
   if (readingMode === "page") {
     readerCount.textContent = `${pageIndex + 1} / ${pageCount}`;
+    readerHudCount.textContent = `Page ${pageIndex + 1} / ${pageCount}`;
     readerProgressBar.style.transform = `scaleX(${(pageIndex + 1) / pageCount})`;
     return;
   }
@@ -412,6 +579,7 @@ function updateProgress() {
   const max = reader.scrollHeight - reader.clientHeight;
   const ratio = max > 0 ? Math.min(1, Math.max(0, reader.scrollTop / max)) : 1;
   readerCount.textContent = `${pageIndex + 1} / ${pageCount}`;
+  readerHudCount.textContent = `Page ${pageIndex + 1} / ${pageCount}`;
   readerProgressBar.style.transform = `scaleX(${ratio})`;
 }
 
@@ -503,6 +671,7 @@ function readPrefs() {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null");
     if (raw && typeof raw === "object") Object.assign(prefs, raw);
   } catch {}
+  if (prefs.motion !== "scroll") prefs.motion = "snap";
   return prefs;
 }
 
@@ -523,6 +692,7 @@ function setPref(key, value) {
 function applyPrefs() {
   reader.dataset.width = prefs.width;
   reader.dataset.gap = prefs.gap;
+  reader.dataset.motion = prefs.motion === "scroll" ? "scroll" : "snap";
   applyMode();
 }
 
@@ -537,9 +707,33 @@ function syncSettings() {
     button.setAttribute("aria-pressed", String(active));
     button.disabled = vertical && button.dataset.pref === "mode" && button.dataset.value === "page";
   }
+  readerMotionRow.hidden = readingMode !== "page";
+}
+
+function toggleSettings() {
+  settingsPanel.hidden = !settingsPanel.hidden;
+  syncSettingsExpanded();
+  if (!settingsPanel.hidden) {
+    placeSettings();
+    showHud();
+  }
+}
+
+function placeSettings() {
+  if (MOBILE_QUERY.matches) {
+    settingsPanel.style.removeProperty("top");
+    return;
+  }
+  settingsPanel.style.top = `${Math.ceil(readerBar.getBoundingClientRect().bottom) + 1}px`;
+}
+
+function syncSettingsExpanded() {
+  const expanded = String(!settingsPanel.hidden);
+  settingsButton.setAttribute("aria-expanded", expanded);
+  readerHudSettings.setAttribute("aria-expanded", expanded);
 }
 
 function closeSettings() {
   settingsPanel.hidden = true;
-  settingsButton.setAttribute("aria-expanded", "false");
+  syncSettingsExpanded();
 }

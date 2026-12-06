@@ -6,7 +6,7 @@
   align-items: stretch;
   gap: 32px;
   height: 78px;
-  padding: 0 40px;
+  padding: 0 0 0 40px;
   background: rgba(5, 5, 5, 0.94);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(10px);
@@ -127,7 +127,7 @@
 main {
   max-width: 1480px;
   margin: 0 auto;
-  padding: 0 40px 72px;
+  padding: 0 40px;
 }
 
 .hero {
@@ -170,6 +170,35 @@ main {
 
 .hero-meta span {
   color: var(--muted);
+}
+
+body:has(#hero:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+body:has(#hero:not([hidden])) > .site-header {
+  flex: none;
+}
+
+body:has(#hero:not([hidden])) > main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  padding-bottom: 0;
+}
+
+body:has(#hero:not([hidden])) .hero {
+  flex: 1;
+  min-height: 0;
+  padding: 24px 0;
+}
+
+body:has(#hero:not([hidden])) > main > footer {
+  display: none;
 }
 
 .statusbar {
@@ -311,6 +340,7 @@ main {
 
 .source-actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 10px;
   padding: 16px 24px;
@@ -325,6 +355,7 @@ main {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px 24px 20px;
 }
 
@@ -361,12 +392,12 @@ main {
   text-transform: uppercase;
 }
 
-footer {
+.site-footer {
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  margin-top: 64px;
-  padding-top: 16px;
+  margin-top: 32px;
+  padding: 16px 0 24px;
   border-top: 1px solid var(--line);
   font: 9.5px var(--mono);
   letter-spacing: 0.12em;

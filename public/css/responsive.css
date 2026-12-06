@@ -1,13 +1,13 @@
 @media (max-width: 900px) {
   .site-header {
-    padding: 0 22px;
+    padding: 0 0 0 22px;
     gap: 20px;
   }
   .brand-sub {
     display: none;
   }
   main {
-    padding: 0 22px 56px;
+    padding: 0 22px;
   }
   .hero {
     min-height: 0;
@@ -26,7 +26,7 @@
     height: auto;
     flex-wrap: wrap;
     gap: 0;
-    padding: 16px 18px 0;
+    padding: 14px 0 0 18px;
   }
   .brand {
     padding-bottom: 14px;
@@ -66,7 +66,7 @@
     padding: 4px 20px 16px;
   }
   main {
-    padding: 0 18px 48px;
+    padding: 0 18px;
   }
   .hero h1 {
     font-size: clamp(40px, 13vw, 64px);
@@ -77,21 +77,41 @@
   }
   .dialog-head {
     flex-direction: column;
-    gap: 18px;
-    padding: 20px;
+    gap: 12px;
+    padding: 14px 16px 12px;
   }
   .dialog-tools {
     width: 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: space-between;
+    gap: 8px;
   }
   .chapter-filter {
-    width: 100%;
+    flex: 1;
+    width: auto;
+    min-width: 0;
     max-width: none;
-    order: 3;
+    order: 0;
   }
   .dialog .chapter-list {
-    padding: 0 20px 8px;
+    padding: 0 16px 8px;
+  }
+  .dialog {
+    inset: 0;
+    width: calc(100vw - 24px);
+    max-width: none;
+    height: auto;
+    max-height: min(84dvh, 720px);
+    margin: auto;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+  }
+  .source-actions {
+    flex: none;
+    padding: 12px 16px;
+  }
+  .source-list {
+    padding: 4px 16px 12px;
   }
   .chapter-group {
     flex-direction: column;
@@ -108,43 +128,39 @@
   .series-cover {
     width: 112px;
   }
+  .reader {
+    height: 100dvh;
+  }
   .reader-bar {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-    padding: 13px 18px;
+    display: none;
   }
-  .reader-tools {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
+  .reader-hud.is-open {
+    display: block;
   }
-  .chapter-button {
-    flex: 1 1 auto;
-    max-width: none;
-    justify-content: center;
-  }
-  .reader-heading {
-    min-width: 0;
-  }
-  .reader-series {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .reader-group {
-    flex-wrap: wrap;
-    justify-content: flex-end;
+  .settings-panel {
+    top: calc(env(safe-area-inset-top) + 16px);
+    right: calc(env(safe-area-inset-right) + 68px);
+    width: min(320px, calc(100vw - 84px));
+    max-height: calc(100dvh - env(safe-area-inset-top) - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .reader-pages {
-    padding: 18px 0 64px;
+    padding: 0;
+    touch-action: manipulation;
   }
   .reader-pages img {
     width: 100%;
   }
-  footer {
+  .site-footer {
     flex-direction: column;
     gap: 8px;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .search input,
+  .chapter-filter {
+    font-size: 12px;
   }
 }

@@ -84,7 +84,7 @@
         <div id="chapter-list" class="chapter-list"></div>
       </section>
 
-      <footer>
+      <footer class="site-footer">
         <span>Shoko — local chapter index</span>
         <span>Chapters belong to their sources</span>
       </footer>
@@ -150,38 +150,114 @@
             </button>
           </div>
         </div>
-        <div id="reader-settings-panel" class="settings-panel" hidden>
-          <p class="settings-title">Reading settings</p>
-          <div class="settings-row">
-            <span>Reading</span>
-            <div class="segmented">
-              <button type="button" data-pref="mode" data-value="scroll">Scroll</button>
-              <button type="button" data-pref="mode" data-value="page">Page</button>
-            </div>
-          </div>
-          <div class="settings-row">
-            <span>Width</span>
-            <div class="segmented">
-              <button type="button" data-pref="width" data-value="narrow">Narrow</button>
-              <button type="button" data-pref="width" data-value="normal">Normal</button>
-              <button type="button" data-pref="width" data-value="wide">Wide</button>
-            </div>
-          </div>
-          <div class="settings-row">
-            <span>Spacing</span>
-            <div class="segmented">
-              <button type="button" data-pref="gap" data-value="on">Gaps</button>
-              <button type="button" data-pref="gap" data-value="off">Gapless</button>
-            </div>
+      </header>
+      <div
+        id="reader-hud"
+        class="reader-hud"
+        role="toolbar"
+        aria-label="Reader controls"
+        aria-hidden="true"
+      >
+        <div class="reader-hud-top">
+          <button
+            id="reader-hud-settings"
+            class="reader-hud-button"
+            type="button"
+            aria-label="Reading settings"
+            title="Reading settings"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <span class="icon icon-gear" aria-hidden="true"></span>
+          </button>
+          <button
+            id="reader-hud-fullscreen"
+            class="reader-hud-button"
+            type="button"
+            aria-label="Toggle fullscreen"
+            title="Fullscreen"
+          >
+            ⤢
+          </button>
+          <button
+            id="reader-hud-close"
+            class="reader-hud-button"
+            type="button"
+            aria-label="Close reader"
+            title="Close"
+          >
+            ×
+          </button>
+        </div>
+        <div class="reader-hud-bottom">
+          <button
+            id="reader-hud-prev"
+            class="reader-hud-button"
+            type="button"
+            aria-label="Previous chapter"
+            title="Previous chapter"
+          >
+            ←
+          </button>
+          <button
+            id="reader-hud-chapters"
+            class="reader-hud-button reader-hud-chapter-button"
+            type="button"
+            aria-label="Open the chapter list"
+            title="Chapters"
+          >
+            <span id="reader-hud-chapter-label" class="reader-hud-chapter-label">Chapters</span>
+            <span id="reader-hud-count" class="reader-hud-count" aria-hidden="true"></span>
+          </button>
+          <button
+            id="reader-hud-next"
+            class="reader-hud-button"
+            type="button"
+            aria-label="Next chapter"
+            title="Next chapter"
+          >
+            →
+          </button>
+        </div>
+      </div>
+      <div id="reader-settings-panel" class="settings-panel" hidden>
+        <p class="settings-title">Reading settings</p>
+        <div class="settings-row">
+          <span>Reading</span>
+          <div class="segmented">
+            <button type="button" data-pref="mode" data-value="scroll">Scroll</button>
+            <button type="button" data-pref="mode" data-value="page">Page</button>
           </div>
         </div>
-        <div class="reader-progress" aria-hidden="true"><span id="reader-progress-bar"></span></div>
-      </header>
+        <div class="settings-row" id="reader-motion-row" hidden>
+          <span>Page turn</span>
+          <div class="segmented">
+            <button type="button" data-pref="motion" data-value="snap">Snap</button>
+            <button type="button" data-pref="motion" data-value="scroll">Scroll</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span>Width</span>
+          <div class="segmented">
+            <button type="button" data-pref="width" data-value="narrow">Narrow</button>
+            <button type="button" data-pref="width" data-value="normal">Normal</button>
+            <button type="button" data-pref="width" data-value="wide">Wide</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span>Spacing</span>
+          <div class="segmented">
+            <button type="button" data-pref="gap" data-value="on">Gaps</button>
+            <button type="button" data-pref="gap" data-value="off">Gapless</button>
+          </div>
+        </div>
+      </div>
       <div id="reader-pages" class="reader-pages"></div>
       <footer id="reader-foot" class="reader-foot" hidden>
         <button id="reader-foot-prev" class="ghost-button" type="button">← Previous chapter</button>
         <button id="reader-foot-next" class="ghost-button" type="button">Next chapter →</button>
       </footer>
+      <div class="reader-progress" aria-hidden="true"><span id="reader-progress-bar"></span></div>
     </section>
 
     <dialog id="chapter-picker" class="dialog">

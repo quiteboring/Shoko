@@ -163,6 +163,7 @@ button?.addEventListener("click", () => {
     openedWith = new Set(selectedList());
     syncChecks();
     syncCount();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     if (!dialog.open) dialog.showModal();
   })();
 });
