@@ -35,7 +35,7 @@ const readerHudClose = byId("reader-hud-close");
 
 const PREFS_KEY = "shoko:reader-prefs";
 const LEGACY_MODE_KEY = "shoko:reader-mode";
-const DEFAULTS = { mode: "scroll", width: "normal", gap: "on", motion: "snap" };
+const DEFAULTS = { mode: "scroll", width: "normal", gap: "on", motion: "snap", direction: "ltr" };
 const TALL_RATIO = 1.6;
 const MOBILE_QUERY = window.matchMedia("(max-width: 640px)");
 const HUD_HIDE_MS = 4000;
@@ -45,6 +45,7 @@ const TAP_MS = 450;
 const settingsPanel = byId("reader-settings-panel");
 const settingsButton = byId("reader-settings");
 const readerMotionRow = byId("reader-motion-row");
+const readerDirectionRow = byId("reader-direction-row");
 let prefs = readPrefs();
 let readingMode = prefs.mode === "page" ? "page" : "scroll";
 let pageNodes = [];
@@ -55,6 +56,7 @@ let wheelTurn = 0;
 let hudTimer = 0;
 let press = null;
 let pageScrollAt = 0;
+let pagesReversed = false;
 
 const pickerList = createChapterList({
   list: byId("picker-list"),
@@ -172,8 +174,9 @@ function onReaderClick(event) {
   if (readingMode === "page" && pageCount) {
     if (mobile) return toggleHud();
     const ratio = event.clientX / Math.max(1, window.innerWidth);
-    if (ratio < 0.4) previousPage();
-    else nextPage();
+    const forward = prefs.direction === "rtl" ? ratio < 0.4 : ratio >= 0.4;
+    if (forward) nextPage();
+    else previousPage();
     return;
   }
 
@@ -235,10 +238,13 @@ function onKeydown(event) {
   if (event.key === "f" || event.key === "F") return void toggleFullscreen();
 
   if (readingMode === "page") {
-    if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(event.key)) {
+    const rtl = prefs.direction === "rtl";
+    const forward = [rtl ? "ArrowLeft" : "ArrowRight", "ArrowDown", " ", "PageDown"];
+    const back = [rtl ? "ArrowRight" : "ArrowLeft", "ArrowUp", "PageUp"];
+    if (forward.includes(event.key)) {
       event.preventDefault();
       nextPage();
-    } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+    } else if (back.includes(event.key)) {
       event.preventDefault();
       previousPage();
     }
@@ -301,6 +307,7 @@ export async function openReader(chapter, push = true) {
   pageCount = 0;
   pageIndex = 0;
   press = null;
+  pagesReversed = false;
   if (picker.open) picker.close();
   closeSettings();
   document.title = `${chapter.title} — Shoko`;
@@ -351,6 +358,7 @@ function renderPages(urls) {
   pageNodes = [];
   pageCount = urls.length;
   pageIndex = 0;
+  pagesReversed = false;
 
   if (!urls.length) {
     readerPages.append(el("p", "reader-note", "No pages found — open the source"));
@@ -502,6 +510,7 @@ function applyMode() {
   const paged = readingMode === "page";
   reader.classList.toggle("mode-page", paged);
   readerPages.classList.toggle("mode-page", paged);
+  orderPages(paged && prefs.direction === "rtl");
   syncSettings();
 
   if (!paged) {
@@ -512,6 +521,14 @@ function applyMode() {
   pageNodes.forEach(markTall);
   showPage(pageIndex, "auto");
   reader.scrollTop = 0;
+}
+
+function orderPages(reverse) {
+  if (!pageNodes.length || reverse === pagesReversed) return;
+  pagesReversed = reverse;
+  const ordered = reverse ? [...pageNodes].reverse() : pageNodes;
+  for (const node of ordered) readerPages.append(node);
+  readerPages.scrollLeft = 0;
 }
 
 function activatePage(index) {
@@ -672,6 +689,7 @@ function readPrefs() {
     if (raw && typeof raw === "object") Object.assign(prefs, raw);
   } catch {}
   if (prefs.motion !== "scroll") prefs.motion = "snap";
+  if (prefs.direction !== "rtl") prefs.direction = "ltr";
   return prefs;
 }
 
@@ -693,6 +711,7 @@ function applyPrefs() {
   reader.dataset.width = prefs.width;
   reader.dataset.gap = prefs.gap;
   reader.dataset.motion = prefs.motion === "scroll" ? "scroll" : "snap";
+  reader.dataset.direction = prefs.direction === "rtl" ? "rtl" : "ltr";
   applyMode();
 }
 
@@ -708,6 +727,7 @@ function syncSettings() {
     button.disabled = vertical && button.dataset.pref === "mode" && button.dataset.value === "page";
   }
   readerMotionRow.hidden = readingMode !== "page";
+  readerDirectionRow.hidden = readingMode !== "page";
 }
 
 function toggleSettings() {

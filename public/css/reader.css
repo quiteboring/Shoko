@@ -316,6 +316,10 @@
   transition: transform 0.15s ease-out;
 }
 
+.reader.mode-page[data-direction="rtl"] #reader-progress-bar {
+  transform-origin: 100% 50%;
+}
+
 .reader-count {
   font: 10px var(--mono);
   letter-spacing: 0.12em;
