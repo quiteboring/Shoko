@@ -4,9 +4,14 @@ import { Readable } from "node:stream";
 import { extname } from "node:path";
 import { sources } from "./sources/index.ts";
 import { fetchMangadexCover } from "./sources/mangadex-cover.ts";
+import type { Chapter, Series } from "./structures/source.ts";
+import { TtlCache } from "./utils/cache.ts";
 import { matchesQuery } from "./utils/html.ts";
 
 const PORT = Number(process.env.PORT) || 3001;
+
+const searchCache = new TtlCache<Series[]>(10 * 60_000, 300);
+const chapterCache = new TtlCache<Chapter[]>(15 * 60_000, 200);
 
 const PUBLIC = new URL("../public/", import.meta.url);
 const ROUTES = new Set(["/search", "/title", "/read"]);
@@ -121,10 +126,14 @@ const server = createServer(async (req, res) => {
       const chosen = requested.length ? sources.filter((source) => requested.includes(source.id)) : sources;
       if (!chosen.length) return send(res, 400, { error: "no known source selected" });
 
+      const queryKey = query.replace(/\s+/g, " ").toLowerCase();
       const groups = await Promise.all(
         chosen.map(async (source) => {
           try {
-            const results = await source.search(query);
+            const results = await searchCache.load(
+              JSON.stringify([source.id, queryKey]),
+              () => source.search(query),
+            );
             return {
               id: source.id,
               name: source.name,
@@ -146,10 +155,14 @@ const server = createServer(async (req, res) => {
       const target = resolve(res, url);
       if (!target) return;
       try {
+        const chapters = await chapterCache.load(
+          JSON.stringify([target.source.id, target.ref]),
+          () => target.source.chapters(target.ref),
+        );
         return send(res, 200, {
           id: target.source.id,
           name: target.source.name,
-          chapters: await target.source.chapters(target.ref),
+          chapters,
         });
       } catch (error) {
         return send(res, 502, { error: `${target.source.name}: ${message(error)}` });

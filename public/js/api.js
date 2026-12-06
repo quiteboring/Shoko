@@ -1,3 +1,8 @@
+import { cached } from "./api-cache.js";
+
+const SEARCH_TTL = 10 * 60_000;
+const CHAPTER_TTL = 15 * 60_000;
+
 async function getJson(path, params) {
   const query = params ? `?${new URLSearchParams(params)}` : "";
   const response = await fetch(`${path}${query}`);
@@ -6,8 +11,19 @@ async function getJson(path, params) {
   return data;
 }
 
-export const searchTitles = (query) => getJson("/api/search", { q: query });
+const queryKey = (query) => query.trim().replace(/\s+/g, " ").toLowerCase();
 
-export const loadChapters = (series) => getJson("/api/chapters", { site: series.site, url: series.url });
+export const searchTitles = (query) =>
+  cached(
+    `search:${queryKey(query)}`,
+    SEARCH_TTL,
+    () => getJson("/api/search", { q: query }),
+    (groups) => Array.isArray(groups) && groups.every((group) => !group.error),
+  );
+
+export const loadChapters = (series) =>
+  cached(`chapters:${series.site}:${series.url}`, CHAPTER_TTL, () =>
+    getJson("/api/chapters", { site: series.site, url: series.url }),
+  );
 
 export const loadPages = (chapter) => getJson("/api/pages", { site: chapter.site, url: chapter.url });
