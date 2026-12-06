@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { extname } from "node:path";
 import { sources } from "./sources/index.ts";
+import { fetchMangadexCover } from "./sources/mangadex-cover.ts";
 import { matchesQuery } from "./utils/html.ts";
 
 const PORT = Number(process.env.PORT) || 3001;
@@ -12,6 +13,7 @@ const ROUTES = new Set(["/search", "/title", "/read"]);
 const IMAGE_HOSTS: { suffix: string; referer: string }[] = [
   { suffix: "philiascans.org", referer: "https://philiascans.org/" },
   { suffix: "cmzcdn.org", referer: "https://comizy.io/" },
+  { suffix: "uploads.mangadex.org", referer: "https://mangadex.org/" },
 ];
 const IMAGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0";
 
@@ -73,6 +75,18 @@ const server = createServer(async (req, res) => {
       const proxied = imageHost(parsed.hostname);
       if (parsed.protocol !== "https:" || !proxied) {
         return send(res, 400, { error: "host is not proxied" });
+      }
+      if (parsed.hostname === "uploads.mangadex.org") {
+        try {
+          const cover = await fetchMangadexCover(parsed.href);
+          res.writeHead(200, {
+            "Content-Type": cover.type,
+            "Cache-Control": "public, max-age=86400",
+          });
+          return res.end(cover.data);
+        } catch {
+          return send(res, 404, { error: "image unavailable" });
+        }
       }
       const upstream = await fetch(parsed, {
         headers: {

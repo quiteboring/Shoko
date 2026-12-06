@@ -130,7 +130,7 @@ function uniqueSources(entries) {
 
 function renderHeader(item, series) {
   coverEl.replaceChildren();
-  const cover = series.find((entry) => entry.cover)?.cover;
+  const cover = (series.find((entry) => entry.cover && entry.site !== "mangadex") ?? series.find((entry) => entry.cover))?.cover;
   if (cover && /^(https?:\/\/|\/)/i.test(cover)) {
     const image = el("img");
     image.src = mediaUrl(cover);

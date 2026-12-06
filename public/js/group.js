@@ -36,6 +36,7 @@ export function mergeGroups(groups) {
           title: series.title,
           type: type || undefined,
           cover: undefined,
+          coverSite: undefined,
           latest: undefined,
           series: [],
           sites: [],
@@ -47,7 +48,10 @@ export function mergeGroups(groups) {
 
       bucket.series.push(series);
       if (!bucket.sites.includes(series.siteName)) bucket.sites.push(series.siteName);
-      bucket.cover ??= series.cover;
+      if (series.cover && (!bucket.cover || (bucket.coverSite === "mangadex" && series.site !== "mangadex"))) {
+        bucket.cover = series.cover;
+        bucket.coverSite = series.site;
+      }
       bucket.latest ??= series.latest;
     }
   }

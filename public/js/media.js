@@ -1,4 +1,4 @@
-const PROXY_HOSTS = ["philiascans.org", "cmzcdn.org"];
+const PROXY_HOSTS = ["philiascans.org", "cmzcdn.org", "uploads.mangadex.org"];
 
 function isProxied(hostname) {
   return PROXY_HOSTS.some((suffix) => hostname === suffix || hostname.endsWith(`.${suffix}`));
