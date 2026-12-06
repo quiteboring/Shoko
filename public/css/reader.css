@@ -424,12 +424,27 @@
 }
 
 .page {
+  position: relative;
   display: flex;
   justify-content: center;
   width: 100%;
   margin: 0;
   line-height: 0;
   gap: 0;
+}
+
+.page.is-loading {
+  min-height: min(64vh, 640px);
+  background: var(--panel);
+}
+
+.reader.mode-page .page.is-loading {
+  min-height: 0;
+}
+
+.page .reader-note {
+  align-self: center;
+  margin: 64px 0;
 }
 
 .page img {
@@ -541,4 +556,58 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.reader-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-height: calc(100vh - 160px);
+}
+
+.reader.mode-page .reader-loading {
+  flex: 1;
+  min-height: 0;
+}
+
+.reader-loading .reader-note {
+  margin: 0;
+}
+
+.reader-spinner,
+.page-spinner {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--fg);
+  border-radius: 50%;
+  animation: reader-spin 0.9s linear infinite;
+}
+
+.page-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  pointer-events: none;
+}
+
+@keyframes reader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-spinner,
+  .page-spinner {
+    animation: none;
+    opacity: 0.6;
+  }
 }

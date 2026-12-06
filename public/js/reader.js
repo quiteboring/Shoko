@@ -57,6 +57,7 @@ let hudTimer = 0;
 let press = null;
 let pageScrollAt = 0;
 let pagesReversed = false;
+let pagesBusy = false;
 
 const pickerList = createChapterList({
   list: byId("picker-list"),
@@ -320,7 +321,8 @@ export async function openReader(chapter, push = true) {
   readerTitle.textContent = state.seriesTitle || chapter.title;
   readerTitleLink.href = titleUrl() ?? "/";
   readerProgressBar.style.transform = "scaleX(0)";
-  readerPages.replaceChildren(el("p", "reader-note", "Loading pages"));
+  pagesBusy = true;
+  readerPages.replaceChildren(loadingNote("Loading pages"));
   reader.hidden = false;
   document.documentElement.classList.add("locked");
   reader.scrollTop = 0;
@@ -335,9 +337,18 @@ export async function openReader(chapter, push = true) {
   } catch (error) {
     if (run !== state.readerRun) return;
     pageCount = 0;
+    pagesBusy = false;
     readerPages.replaceChildren(noteFor(error.message, chapter));
+    updateReaderNav();
     updateProgress();
   }
+}
+
+function loadingNote(text) {
+  const note = el("div", "reader-loading");
+  note.setAttribute("role", "status");
+  note.append(el("span", "reader-spinner"), el("p", "reader-note", text));
+  return note;
 }
 
 function noteFor(message, chapter) {
@@ -361,30 +372,57 @@ function renderPages(urls) {
   pagesReversed = false;
 
   if (!urls.length) {
+    pagesBusy = false;
     readerPages.append(el("p", "reader-note", "No pages found — open the source"));
+    updateReaderNav();
     updateProgress();
     return;
   }
 
+  const renderRun = state.readerRun;
+  let firstSettled = false;
+  const settleFirst = () => {
+    if (firstSettled || renderRun !== state.readerRun) return;
+    firstSettled = true;
+    pagesBusy = false;
+    updateReaderNav();
+  };
+
   urls.forEach((url, index) => {
-    const page = el("div", "page");
+    const page = el("div", "page is-loading");
+    const spinner = el("span", "page-spinner");
+    spinner.setAttribute("aria-hidden", "true");
     const image = el("img");
     image.src = mediaUrl(url);
     image.alt = `Page ${index + 1}`;
     image.loading = index < 2 ? "eager" : "lazy";
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
-    image.addEventListener("error", () => {
+
+    const settle = () => {
+      page.classList.remove("is-loading");
+      spinner.remove();
+    };
+    const fail = () => {
+      settle();
       image.replaceWith(el("p", "reader-note", `Page ${index + 1} unavailable`));
       scheduleProgress();
-    });
-    image.addEventListener("load", () => {
+      if (index === 0) settleFirst();
+    };
+    const loaded = () => {
+      settle();
       markTall(page);
       scheduleProgress();
-    });
-    page.append(image);
+      if (index === 0) settleFirst();
+    };
+
+    image.addEventListener("error", fail);
+    image.addEventListener("load", loaded);
+    page.append(spinner, image);
     pageNodes.push(page);
     readerPages.append(page);
+
+    if (image.complete) image.naturalWidth ? loaded() : fail();
   });
 
   applyMode();
@@ -397,6 +435,7 @@ export function closeReader(navigate = true) {
   pageCount = 0;
   pageIndex = 0;
   press = null;
+  pagesBusy = false;
   hideHud();
   updateReaderNav();
   updateProgress();
@@ -471,7 +510,7 @@ function updateReaderNav() {
   readerHudChapters.disabled = !hasContext || !state.readingGroups.length;
   readerHudPrev.disabled = !previous;
   readerHudNext.disabled = !next;
-  readerFoot.hidden = !hasContext;
+  readerFoot.hidden = !hasContext || pagesBusy;
   readerFootPrev.disabled = !previous;
   readerFootNext.disabled = !next;
 
